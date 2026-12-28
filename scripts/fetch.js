@@ -1,0 +1,53 @@
+'use strict';
+// 株価と為替だけを取得して site/data.json に書く。個人の設定は扱わない。
+const fs = require('node:fs');
+const path = require('node:path');
+
+async function chart(symbol, range) {
+  let last;
+  for (let i = 0; i < 4; i++) {
+    try {
+      const res = await fetch(
+        `https://${i % 2 ? 'query2' : 'query1'}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=1d&events=split`,
+        { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(15000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const r = (await res.json()).chart?.result?.[0];
+      if (!r) throw new Error('応答が空です');
+      return r;
+    } catch (e) {
+      last = e;
+      if (i < 3) await new Promise((ok) => setTimeout(ok, 2000 * 2 ** i));
+    }
+  }
+  throw new Error(`${symbol} の取得に失敗: ${last.message}`);
+}
+
+const nyDate = (sec) => new Date(sec * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+const round = (n, d) => Number(n.toFixed(d));
+
+async function main() {
+  const [s, fx] = await Promise.all([chart('SOXL', '1y'), chart('JPY=X', '5d')]);
+  const price = s.meta.regularMarketPrice;
+  const usdJpy = fx.meta.regularMarketPrice;
+  const date = nyDate(s.meta.regularMarketTime);
+  const closes = s.indicators.quote[0].close;
+  const bars = s.timestamp
+    .map((t, i) => [nyDate(t), closes[i]])
+    .filter(([d, c]) => Number.isFinite(c) && d < date)
+    .map(([d, c]) => [d, round(c, 2)]);
+  if (!(price > 0) || !(usdJpy > 0) || !bars.length) throw new Error('株価か為替のデータが欠けています');
+  bars.push([date, round(price, 2)]);
+  const data = {
+    price: round(price, 2),
+    prevClose: bars.at(-2)[1],
+    quoteTime: s.meta.regularMarketTime,
+    updatedAt: Math.floor(Date.now() / 1000),
+    usdJpy: round(usdJpy, 2),
+    splits: Object.values(s.events?.splits || {}).map((x) => ({ date: nyDate(x.date), ratio: x.splitRatio })),
+    bars,
+  };
+  fs.writeFileSync(path.join(__dirname, '..', 'site', 'data.json'), JSON.stringify(data) + '\n');
+  console.log(`SOXL ${data.price} (${date}) / 1ドル=${data.usdJpy}円`);
+}
+
+main().catch((e) => { console.error(e.message); process.exitCode = 1; });

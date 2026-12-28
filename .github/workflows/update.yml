@@ -1,0 +1,46 @@
+name: Update prices
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    # 米国市場の取引時間中とその直後(UTC、夏・冬時間とも含む)
+    - cron: '11,26,41,56 13-21 * * 1-5'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test
+        run: node --test
+      - name: Fetch prices
+        run: node scripts/fetch.js
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
+      - name: Save once per trading day
+        # 公開リポジトリは60日間更新がないと定期実行が止まるため、1日1回だけ記録する
+        run: |
+          last() { node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).bars.at(-1)[0]))'; }
+          [ "$(git show HEAD:site/data.json | last)" = "$(last < site/data.json)" ] && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update prices" -- site/data.json
+          git pull --rebase
+          git push

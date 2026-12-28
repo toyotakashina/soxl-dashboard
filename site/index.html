@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<title>SOXL管理</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>SOXL</h1>
+    <button id="openSettings" type="button">設定</button>
+  </header>
+
+  <p id="notice" class="notice" role="status" hidden></p>
+
+  <section aria-label="現在の株価">
+    <p id="price" class="hero">—</p>
+    <p id="change" class="change"></p>
+    <p id="time" class="sub"></p>
+  </section>
+
+  <section id="setup" class="card" hidden>
+    <h2>最初に設定してください</h2>
+    <p>購入ゾーン、売却目標、損失上限を入力すると、目標までの距離が表示されます。入力した内容は、このスマホの中だけに保存されます。</p>
+    <button id="openSetup" type="button" class="primary">設定する</button>
+  </section>
+
+  <section id="position" class="card" hidden>
+    <h2>評価損益</h2>
+    <p id="pl" class="figure"></p>
+    <p id="plSub" class="sub"></p>
+    <div id="meter" class="meter" role="meter" aria-label="損失上限の使用率" aria-valuemin="0" aria-valuemax="100"><div id="meterFill"></div></div>
+    <p id="meterText" class="status"></p>
+    <p id="limitText" class="sub"></p>
+  </section>
+
+  <section id="stop" class="card" hidden>
+    <h2>売りの逆指値</h2>
+    <p id="stopPrice" class="figure"></p>
+    <p id="stopText" class="status"></p>
+    <p id="stopSub" class="sub"></p>
+  </section>
+
+  <section id="plan" class="card" hidden>
+    <h2>計画までの距離</h2>
+    <dl id="planList"></dl>
+  </section>
+
+  <section class="card">
+    <div class="cardHead">
+      <h2>終値の推移(ドル)</h2>
+      <div class="ranges" role="group" aria-label="表示期間">
+        <button type="button" data-days="22">1か月</button>
+        <button type="button" data-days="65" aria-pressed="true">3か月</button>
+        <button type="button" data-days="999">1年</button>
+      </div>
+    </div>
+    <div id="chart"></div>
+    <details>
+      <summary>数字で見る(直近20営業日)</summary>
+      <table><thead><tr><th>日付</th><th>終値</th><th>前日比</th></tr></thead><tbody id="rows"></tbody></table>
+    </details>
+  </section>
+
+  <footer>
+    <p>株価は約15分おきの更新で、遅れることがあります。注文前の価格と正式な損益は、SBI証券で確認してください。この画面から注文は出ません。</p>
+  </footer>
+</main>
+
+<dialog id="settings">
+  <form id="form" novalidate>
+    <h2>設定</h2>
+    <p class="sub">このスマホの中だけに保存され、外部には送信されません。</p>
+    <fieldset>
+      <legend>計画</legend>
+      <label>購入ゾーン 下限(ドル)<input name="zoneLow" type="number" inputmode="decimal" step="any"></label>
+      <label>購入ゾーン 上限(ドル)<input name="zoneHigh" type="number" inputmode="decimal" step="any"></label>
+      <label>売却目標(ドル)<input name="target" type="number" inputmode="decimal" step="any"></label>
+      <label>損失上限(万円)<input name="maxLossMan" type="number" inputmode="decimal" step="any"></label>
+    </fieldset>
+    <fieldset>
+      <legend>購入した後に入力</legend>
+      <label>口数<input name="shares" type="number" inputmode="numeric" step="1"></label>
+      <label>購入単価(ドル)<input name="cost" type="number" inputmode="decimal" step="any"></label>
+      <label>購入時の為替(1ドル=円)<input name="buyRate" type="number" inputmode="decimal" step="any"></label>
+      <label>売りの逆指値(ドル)<input name="stopPrice" type="number" inputmode="decimal" step="any"></label>
+      <label>逆指値の有効期限<input name="stopExpiry" type="date"></label>
+    </fieldset>
+    <p id="formError" class="error" role="alert"></p>
+    <div class="actions">
+      <button type="button" id="cancel">閉じる</button>
+      <button type="submit" class="primary">保存</button>
+    </div>
+  </form>
+</dialog>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

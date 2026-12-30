@@ -4,6 +4,7 @@ SOXL などの米国株・ETFの株価を見るためのスマホ用画面です
 
 - `scripts/fetch.js`: 株価と為替を取得して `site/data.json` に保存
 - `site/symbols.js`: 選べる銘柄の一覧
+- `site/backup.js`: 端末内の設定を控えにまとめる、控えから戻す
 - `scripts/check-notes.js`: 毎週の判断材料(枝 `claude/notes` の `notes.json`)の形を確かめる
 - `site/`: 公開する画面
 - `site/sim.html`: 投資額と株価から、手数料と税を引いた損益を計算するページ

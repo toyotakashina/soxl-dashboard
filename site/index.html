@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <main>
@@ -95,6 +95,30 @@
     <p class="sub">「高値から」は1年で最も高い終値からの下げ、「1日の動き」は最近3か月の平均です。大きいほど、増えるのも減るのも速くなります。並びは種類ごとで、おすすめ順ではありません。</p>
   </section>
 
+  <section id="backup" class="card">
+    <h2>設定の控え</h2>
+    <p class="sub">設定と損益計算の入力は、この端末の中だけにあります。機種変更や、ブラウザーの履歴の削除で消えるため、控えを取っておくと戻せます。</p>
+    <details>
+      <summary>控えを取る ▾</summary>
+      <p class="sub">金額や口数がそのまま入っています。人に見せず、自分だけが見られる場所に保存してください。</p>
+      <div class="actions">
+        <button id="backupCopy" type="button">文字でコピー</button>
+        <button id="backupSave" type="button">ファイルで保存</button>
+      </div>
+      <textarea id="backupOut" readonly rows="4" aria-label="控えの内容" hidden></textarea>
+    </details>
+    <details>
+      <summary>控えから戻す ▾</summary>
+      <label for="backupIn">コピーした控えを貼り付ける</label>
+      <textarea id="backupIn" rows="4" autocomplete="off" spellcheck="false"></textarea>
+      <label for="backupFile">または、ファイルを選ぶ</label>
+      <input id="backupFile" type="file" accept=".json,application/json,text/plain">
+      <p id="backupFound" class="status" hidden></p>
+      <button id="backupRestore" type="button" class="primary" hidden>上書きして戻す</button>
+    </details>
+    <p id="backupMessage" class="sub" role="status"></p>
+  </section>
+
   <footer>
     <p>株価は約15分おきの更新で、遅れることがあります。注文前の価格と正式な損益は、SBI証券で確認してください。この画面から注文は出ません。</p>
     <p>載せている銘柄は比べるための例で、売買をすすめるものではありません。SBI証券で扱っているかは、注文前に確かめてください。</p>
@@ -129,8 +153,9 @@
     </div>
   </form>
 </dialog>
-<script src="symbols.js?v=3"></script>
-<script src="calc.js?v=5"></script>
-<script src="app.js?v=3"></script>
+<script src="symbols.js?v=6"></script>
+<script src="calc.js?v=6"></script>
+<script src="backup.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

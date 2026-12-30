@@ -1,6 +1,6 @@
 'use strict';
 let symbol = Symbols.current();
-const simKey = () => (symbol === 'SOXL' ? 'soxl-sim-v1' : `sim-v1-${symbol}`);
+const simKey = () => Symbols.simKey(symbol);
 const FIELDS = ['budget', 'buy', 'sell', 'buyRate', 'sellRate', 'settle', 'maxLoss', 'stopPercent'];
 const MOVES = [-50, -30, -20, -10, 0, 10, 20, 30, 50]; // 早見表の値動き(%)
 const $ = (id) => document.getElementById(id);

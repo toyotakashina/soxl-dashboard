@@ -16,6 +16,10 @@
   const get = (id) => list.find((s) => s.id === id);
   const file = (id) => (id === 'SOXL' ? 'data.json' : `data-${id}.json`);
 
+  // 端末に保存するときの名前(SOXLは最初からの名前を使い続ける)
+  const settingsKey = (id) => (id === 'SOXL' ? 'soxl-settings-v1' : `settings-v1-${id}`);
+  const simKey = (id) => (id === 'SOXL' ? 'soxl-sim-v1' : `sim-v1-${id}`);
+
   // 選択中の銘柄。URLの ?s= を優先し、なければ前回の選択
   function current() {
     const q = new URLSearchParams(location.search).get('s');
@@ -37,6 +41,6 @@
     select.value = id;
   }
 
-  const api = { list, get, file, current, remember, fill };
+  const api = { list, get, file, settingsKey, simKey, current, remember, fill };
   if (typeof module !== 'undefined') module.exports = api; else root.Symbols = api;
 })(globalThis);

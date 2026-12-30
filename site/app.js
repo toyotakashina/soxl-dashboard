@@ -1,7 +1,7 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
 let symbol = Symbols.current();
-const key = () => (symbol === 'SOXL' ? 'soxl-settings-v1' : `settings-v1-${symbol}`);
+const key = () => Symbols.settingsKey(symbol);
 const usd = (n) => `$${n.toFixed(2)}`;
 const signed = (n) => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}%`;
 const man = (n) => `${(Math.abs(n) / 10000).toFixed(1)}万円`;
@@ -144,8 +144,13 @@ function renderNotes() {
   }));
   const more = el('details');
   more.append(el('summary', '参照したページ ▾'), links);
+  // previous は、比べた前回の日付。なければ比べる相手がまだない
+  const changes = [...(it.change ? [it.change] : []), ...(notes.changes || [])];
   $('notesBody').replaceChildren(
-    el('p', it.summary),
+    el('h3', notes.previous ? `前回(${notes.previous.slice(5).replace('-', '/')})から変わった点` : '前回から変わった点'),
+    !notes.previous ? el('p', '比べる前回の記録がまだないため、次の更新から表示します。', 'sub')
+      : changes.length ? ul(changes) : el('p', '大きな変化は見つかりませんでした。', 'sub'),
+    el('h3', 'いまの要点'), el('p', it.summary),
     el('h3', '支えになりうること'), ul(it.good),
     el('h3', '気をつけること'), ul(it.risk),
     el('h3', '市場全体'), ul(notes.market.points),
@@ -345,6 +350,68 @@ async function refresh() {
     $('notice').hidden = false;
   }
 }
+// ---- 設定の控え
+const say = (t) => { $('backupMessage').textContent = t; };
+function makeBackup() {
+  const d = Backup.collect(localStorage, todayJst());
+  if (Backup.isEmpty(d)) { say('控えを取る設定がまだありません。設定か損益計算を入力してからお試しください。'); return null; }
+  return JSON.stringify(d);
+}
+$('backupCopy').addEventListener('click', async () => {
+  const text = makeBackup();
+  if (!text) return;
+  $('backupOut').value = text;
+  $('backupOut').hidden = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    say('コピーしました。メモアプリなどに貼り付けて保存してください。');
+  } catch {
+    $('backupOut').select();
+    say('自動でコピーできませんでした。上の文字を全部選んでコピーしてください。');
+  }
+});
+$('backupSave').addEventListener('click', () => {
+  const text = makeBackup();
+  if (!text) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  a.download = `soxl-kanri-${todayJst().replaceAll('-', '')}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  say('ファイルの保存を始めました。保存されない場合は「文字でコピー」を使ってください。');
+});
+
+let found = null;
+function readBackup(text) {
+  const r = text.trim() ? Backup.parse(text) : {};
+  found = r.data || null;
+  $('backupFound').hidden = !found && !r.error;
+  $('backupRestore').hidden = !found;
+  say('');
+  if (r.error) status($('backupFound'), 'critical', r.error);
+  if (!found) return;
+  const names = [['設定', found.settings], ['損益計算の入力', found.sim]].filter(([, o]) => Object.keys(o).length)
+    .map(([n, o]) => `${n}(${Object.keys(o).join('、')})`).join('と');
+  status($('backupFound'), 'warning', `${found.date ? `${found.date.replaceAll('-', '/')}の控えです。` : ''}${names}を戻します。この端末にある同じ銘柄の内容は上書きされます。`);
+}
+$('backupIn').addEventListener('input', (e) => readBackup(e.target.value));
+$('backupFile').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $('backupIn').value = '';
+  readBackup(f.size > 100000 ? '大きすぎるファイル' : await f.text());
+});
+$('backupRestore').addEventListener('click', () => {
+  if (!found) return;
+  try { Backup.restore(localStorage, found); }
+  catch { say('保存できませんでした。シークレットモードでは使えないことがあります。'); return; }
+  $('backupIn').value = $('backupFile').value = '';
+  readBackup('');
+  settings = load();
+  render();
+  say('控えから戻しました。');
+});
+
 let resizeTimer;
 window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 150); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });

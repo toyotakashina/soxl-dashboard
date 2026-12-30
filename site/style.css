@@ -106,3 +106,10 @@ li + li { margin-top: 4px; }
 #table table { margin-top: 8px; }
 #riskList { margin: 4px 0 12px; }
 #risk .primary { width: 100%; }
+#backup label { display: block; margin-top: 12px; }
+textarea, #backup input { display: block; width: 100%; margin-top: 4px; font: inherit; font-size: 16px; text-align: left; color: var(--ink); background: var(--page); border: 1px solid var(--axis); border-radius: 8px; padding: 10px; overflow-wrap: anywhere; }
+#backup .actions { justify-content: flex-start; flex-wrap: wrap; margin-bottom: 8px; }
+#backup .actions button { flex: 1 1 130px; }
+#backup .status { margin-top: 12px; }
+#backup .primary { width: 100%; margin-top: 12px; }
+#backupMessage { margin-top: 8px; }

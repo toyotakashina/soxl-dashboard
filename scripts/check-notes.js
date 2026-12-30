@@ -25,8 +25,12 @@ function check(n) {
   };
 
   if (!n || typeof n !== 'object' || !n.items) return ['全体の形が違う'];
-  only(n, ['updated', 'market', 'items'], '全体');
+  only(n, ['updated', 'previous', 'changes', 'market', 'items'], '全体');
   if (!isDate(n.updated)) bad('updated は YYYY-MM-DD');
+  // 前回と比べたときだけ previous(前回の日付)を入れる。changes は全体、change は銘柄ごとの変化
+  if (n.previous !== undefined && !(isDate(n.previous) && n.previous <= n.updated)) bad('previous は前回の updated の日付');
+  if (n.changes !== undefined) list(n.changes, 'changes', 0, 3, (t, at) => text(t, at, 100));
+  if (n.previous === undefined && (n.changes?.length || Object.values(n.items).some((it) => it?.change))) bad('変化を書くときは previous が要る');
   const m = n.market || {};
   only(m, ['points', 'events', 'sources'], 'market');
   list(m.points, 'market.points', 1, 4, text);
@@ -34,8 +38,9 @@ function check(n) {
   list(m.sources, 'market.sources', 1, 5, sources);
   for (const [id, it] of Object.entries(n.items)) {
     if (!get(id)) { bad(`${id}: 一覧にない銘柄`); continue; }
-    only(it, ['summary', 'good', 'risk', 'events', 'sources'], id);
+    only(it, ['summary', 'change', 'good', 'risk', 'events', 'sources'], id);
     text(it.summary, `${id}.summary`);
+    if (it.change !== undefined) text(it.change, `${id}.change`, 100);
     list(it.good, `${id}.good`, 1, 3, text);
     list(it.risk, `${id}.risk`, 1, 3, text);
     list(it.events, `${id}.events`, 0, 3, events);

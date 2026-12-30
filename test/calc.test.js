@@ -92,5 +92,8 @@ test('状況の数字', () => {
   assert.ok(Math.abs(t.move - 10 / 63) < 1e-9);
   assert.equal(t.worstDate, day(249));
   assert.match(C.trend(t), /下向き/);
+  assert.match(C.trend({ ma50: -0.2, ma200: -0.2 }), /横ばい/);
+  assert.match(C.trend({ ma50: 5, ma200: 8 }), /上向き/);
+  assert.match(C.trend({ ma50: 5, ma200: -8 }), /50日の平均より高く、200日の平均より安い/);
   assert.equal(C.stats([['2026-01-01', 10], ['2026-01-02', 11]]).ma200, null);
 });

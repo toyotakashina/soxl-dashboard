@@ -1,0 +1,353 @@
+{
+ "updated": "2026-12-30",
+ "market": {
+  "points": [
+   "米国の中央銀行(FRB)は12月9日に政策金利を0.25%引き上げ、4.00〜4.25%にしました。今年2回目の利上げです。金利が高いと、成長への期待で買われる株には重荷になりやすいです。",
+   "米10年国債の利回り(長期の金利)は12月29日に5%台でした。FRBは12月の声明で、景気は力強く拡大し、物価上昇はなお高いとしています。",
+   "11月の消費者物価は前年より3.7%上昇(燃料と食品を除くと2.9%)。雇用は0.6万人減とほぼ横ばいで、失業率は4.0%でした。",
+   "中国向けの先端半導体の輸出を厳しくする法律が、大統領の署名なしで1月1日に発効する見通しです。中国は対抗する考えを示していて、中身はまだ分かりません。"
+  ],
+  "events": [
+   {
+    "date": "2026-12-30",
+    "text": "FRBが12月の会合の議事要旨(話し合いの記録)を公表する予定"
+   },
+   {
+    "date": "2027-01-01",
+    "text": "半導体の対中輸出を厳しくする法律が発効する見通し"
+   },
+   {
+    "date": "2027-01-08",
+    "text": "米国の12月の雇用統計"
+   },
+   {
+    "date": "2027-01-13",
+    "text": "米国の12月の消費者物価指数(物価の動き)"
+   },
+   {
+    "date": "2027-01-26",
+    "text": "FRBの金融政策を決める会合(27日に結果発表)"
+   }
+  ],
+  "sources": [
+   {
+    "title": "FRB: 12月9日の金融政策の声明",
+    "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+   },
+   {
+    "title": "CoinDesk: 米10年国債の利回り(12月29日)",
+    "url": "https://www.coindesk.com/markets/2026/12/29/u-s-10-year-yield-is-on-track-to-end-the-year-above-5-for-the-first-time-since-2001"
+   },
+   {
+    "title": "BLS: 消費者物価指数",
+    "url": "https://www.bls.gov/cpi/"
+   },
+   {
+    "title": "BLS: 雇用統計",
+    "url": "https://www.bls.gov/news.release/empsit.htm"
+   },
+   {
+    "title": "Yahoo Finance: 半導体の輸出規制法案と半導体株の下落",
+    "url": "https://finance.yahoo.com/markets/stocks/article/chip-stocks-fall-as-trump-lets-ai-chip-export-limits-on-china-become-law-152101656.html"
+   }
+  ]
+ },
+ "items": {
+  "SOXL": {
+   "summary": "半導体株は、対中輸出の規制強化と金利の高さが気にされ、値動きが荒くなっています。SOXLはその値動きが1日ごとに約3倍になります。",
+   "good": [
+    "主な組み入れ先のエヌビディア、ブロードコム、マイクロンは、直近の決算で売上が大きく伸び、次の四半期もさらに増える見通しを示しました。",
+    "連動する指数は半導体の30社で構成されます。12月21日から、銘柄の入れ替えが年1回から年2回になりました。"
+   ],
+   "risk": [
+    "3倍型は、指数が上下を繰り返すだけでも目減りすることがあります。長く持つと、結果が「指数の3倍」から大きくずれることがあります。",
+    "下げも約3倍です。半導体株の指数は12月29日に約1.9%下がりました。経費率(毎年かかる費用)は0.75%(2026年2月の資料、割引後)です。"
+   ],
+   "events": [
+    {
+     "date": "2027-01-14",
+     "text": "TSMCの決算説明会。半導体全体の需要を知る手がかり"
+    }
+   ],
+   "sources": [
+    {
+     "title": "SEC: SOXLの目論見書(2026年2月)",
+     "url": "https://www.sec.gov/Archives/edgar/data/1424958/000119312526078540/d50601d497k.htm"
+    },
+    {
+     "title": "ICE: 半導体指数の算出方法の変更",
+     "url": "https://www.ice.com/publicdocs/ice/notifications/adhoc/110000986314/ICESEMI_Methodology_Updates_20261104.pdf"
+    },
+    {
+     "title": "Yahoo Finance: 半導体の輸出規制法案と半導体株の下落",
+     "url": "https://finance.yahoo.com/markets/stocks/article/chip-stocks-fall-as-trump-lets-ai-chip-export-limits-on-china-become-law-152101656.html"
+    }
+   ]
+  },
+  "TQQQ": {
+   "summary": "ナスダック100指数の1日の値動きが約3倍になるETFです。12月29日は半導体株の下げや金利の上昇を背景に、指数が約0.6%下がりました。",
+   "good": [
+    "中身のもとになる指数は、アップル、マイクロソフト、エヌビディアなど大手およそ100社に分かれていて、半導体だけのSOXLより分野が広いです。",
+    "経費率は0.78%(割引後。割引は2027年9月末までと資料にあります)で、割引前の0.94%より低くなっています。"
+   ],
+   "risk": [
+    "3倍型は、指数が上下を繰り返すだけでも目減りすることがあります。3倍を目指すのは1日単位で、長い期間の成績は3倍とは限りません。",
+    "IT関連の大手の割合が高く、金利の上昇やAI関連への心配が出ると、下げが約3倍で響きます。"
+   ],
+   "events": [],
+   "sources": [
+    {
+     "title": "SEC: TQQQの目論見書",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001174610/000117461026001035/f46111d1.htm"
+    },
+    {
+     "title": "Norviq: 12月29日の米国市場まとめ",
+     "url": "https://www.norviq.org/brief/2026-12-29/evening"
+    }
+   ]
+  },
+  "SOXX": {
+   "summary": "米国上場の半導体30社をまとめた1倍のETFです。対中輸出の規制強化と金利の高さで、半導体株は荒い値動きになっています。",
+   "good": [
+    "組み入れ上位の各社は、AI向けの需要で直近の決算の売上が大きく伸びています。",
+    "30社に分けて持つ形なので、1社だけを持つより個々の会社の出来事の影響は小さくなります。経費率は0.33%です。"
+   ],
+   "risk": [
+    "半導体という1つの分野に集まっていて、輸出規制や需要の変化を多くの銘柄が同時に受けます。",
+    "上位の割合が大きめです。11月27日時点でAMD約9%、ブロードコム約9%、エヌビディア、マイクロン、インテルが各6〜7%でした。"
+   ],
+   "events": [
+    {
+     "date": "2027-01-14",
+     "text": "TSMCの決算説明会。半導体全体の需要を知る手がかり"
+    }
+   ],
+   "sources": [
+    {
+     "title": "iShares: SOXX 商品ページ",
+     "url": "https://www.ishares.com/us/products/239705/ishares-semiconductor-etf"
+    },
+    {
+     "title": "Bitbase: SOXXの組み入れ上位(11月27日時点)",
+     "url": "https://www.bitbase.com/blog/soxx-etf-explained"
+    },
+    {
+     "title": "Yahoo Finance: 半導体の輸出規制法案と半導体株の下落",
+     "url": "https://finance.yahoo.com/markets/stocks/article/chip-stocks-fall-as-trump-lets-ai-chip-export-limits-on-china-become-law-152101656.html"
+    }
+   ]
+  },
+  "QQQ": {
+   "summary": "ナスダックの金融を除く大手約100社をまとめた1倍のETFです。12月29日は半導体株の下げが目立ち、指数は約0.6%下がりました。",
+   "good": [
+    "アップル、マイクロソフト、エヌビディア、アマゾンなど、利益の大きい大手を中心に約100社に分かれています。",
+    "経費率は年0.18%で、同じ指数の3倍型(TQQQ)より低く、3倍型のような大きな目減りの仕組みはありません。"
+   ],
+   "risk": [
+    "IT関連の割合が高く、AI向けの投資への見方が変わると、まとめて下がることがあります。",
+    "金利が高い状態が続くと、将来の成長を期待されている会社の株には重荷になりやすいです。"
+   ],
+   "events": [],
+   "sources": [
+    {
+     "title": "StockAnalysis: QQQの組み入れ銘柄",
+     "url": "https://stockanalysis.com/etf/qqq/holdings/"
+    },
+    {
+     "title": "Norviq: 12月29日の米国市場まとめ",
+     "url": "https://www.norviq.org/brief/2026-12-29/evening"
+    }
+   ]
+  },
+  "VOO": {
+   "summary": "米国の大手約500社をまとめたETFです。この500社の指数(S&P500)は12月29日に約0.3%下がり、10月の最高値を約5%下回りました。",
+   "good": [
+    "約500社・幅広い業種に分かれています。米国の7〜9月の実質GDPは年率4.3%の伸びでした。",
+    "経費率は年0.03%と、かなり低い水準です。"
+   ],
+   "risk": [
+    "大手数社の割合が大きいです。9月30日時点でエヌビディア約8%、アップル約7%、マイクロソフト約6%、上位10社で約39%でした。",
+    "金利の上昇は株全体の重荷になりやすいです。FRBは今年2回利上げし、米10年国債の利回りは5%台です。"
+   ],
+   "events": [],
+   "sources": [
+    {
+     "title": "ETFdb: VOOの概要",
+     "url": "https://etfdb.com/etf/VOO/"
+    },
+    {
+     "title": "Intrinsiq: VOOの組み入れ(9月30日時点)",
+     "url": "https://intrinsiqq.com/etf/VOO"
+    },
+    {
+     "title": "Yahoo Finance: 12月29日の主要指数",
+     "url": "https://finance.yahoo.com/markets/world-indices/articles/major-us-stock-indexes-fared-213323473.html"
+    },
+    {
+     "title": "BEA: 2026年7〜9月期GDP(改定値)",
+     "url": "https://www.bea.gov/news/2026/gdp-second-estimate-and-corporate-profits-3rd-quarter-2026"
+    }
+   ]
+  },
+  "VT": {
+   "summary": "先進国と新興国の数千社をまとめて持つETFです。米国の会社が約6割を占めるため、米国の金利や景気の影響を大きく受けます。",
+   "good": [
+    "国や業種が幅広く分かれていて、1社や1つの分野の出来事の影響は比較的小さくなります。",
+    "経費率は年0.06%(2026年2月の資料)と低い水準です。"
+   ],
+   "risk": [
+    "米国が約6割で、上位にはエヌビディア、アップル、マイクロソフトなどのIT大手が並びます(割合の時点は未確認)。",
+    "米国以外の株も持つので、為替(通貨の交換比率)や各国の政治の影響を受けます。世界の株が一緒に下がる時は、分けていても下がります。"
+   ],
+   "events": [],
+   "sources": [
+    {
+     "title": "Vanguard: VTの資料",
+     "url": "https://workplace.vanguard.com/assets/corp/fund_communications/pdf_publish/us-products/investment-profiles/3141.pdf"
+    },
+    {
+     "title": "ETF.com: VTの概要",
+     "url": "https://www.etf.com/VT"
+    }
+   ]
+  },
+  "NVDA": {
+   "summary": "AI向け半導体の需要で大幅な増収が続く一方、対中輸出の規制、社内の管理の不備、当局の調査が気にされています。次の決算日は未確認です。",
+   "good": [
+    "8〜10月期の売上は1158億ドルで前年の約2倍(11月17日発表)。データセンター向けは1076億ドルで110%増でした。",
+    "次の11月〜1月期の売上は約1300億ドル(上下3%)の見通しです。中国向けのデータセンター用半導体は含めていません。",
+    "経営側は決算説明会で、2028年度の売上が約75%増えるとの見方を示したと伝えられています(予想であり、実現は未確定)。"
+   ],
+   "risk": [
+    "新しい法律で、最新型のBlackwellなどは中国向けの輸出許可が出なくなる見通しです。",
+    "社内の管理に重大な不備があると会社が公表しました。台湾向け出荷の一部を調査中で、違反があれば大きな罰金の可能性もあります(12月9日の書類)。",
+    "11月にCEOが辞任し、約10日後に復帰しました。株主の訴訟や当局の調査があり、格付け会社S&Pは12月22日に評価をAA-へ1段階下げました。"
+   ],
+   "events": [
+    {
+     "date": "2027-01-06",
+     "text": "家電・技術の展示会CES(9日まで)。同社の発表に注目"
+    }
+   ],
+   "sources": [
+    {
+     "title": "SEC: エヌビディア 2027年度第3四半期の決算発表",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000088/q3fy27pr.htm"
+    },
+    {
+     "title": "SEC: エヌビディアの四半期報告書(8〜10月期)",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000101/nvda-20261025.htm"
+    },
+    {
+     "title": "SEC: CEO復帰の発表(11月23日)",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000090/nov23pressrelease.htm"
+    },
+    {
+     "title": "Yahoo Finance: 半導体の輸出規制法案と半導体株の下落",
+     "url": "https://finance.yahoo.com/markets/stocks/article/chip-stocks-fall-as-trump-lets-ai-chip-export-limits-on-china-become-law-152101656.html"
+    }
+   ]
+  },
+  "AVGO": {
+   "summary": "AI向けの専用半導体が大きく伸びています。一方で、顧客の設備資金を同社が保証する取り決めが増え、注目されています。次の決算日は未確認です。",
+   "good": [
+    "8〜10月期の売上は約354億ドルで前年より97%増、うちAI向け半導体は223億ドルで245%増でした(12月9日発表)。",
+    "11月〜1月期の売上は約387億ドル、うちAI向け半導体は260億ドルの見通しです。",
+    "2027年度のAI向け売上の見通しを、1150億ドルから1250億ドルに引き上げました。"
+   ],
+   "risk": [
+    "顧客に貸し出すAI用の機器について、支払いが滞った場合の保証をしています。会社は負担の可能性が最大で約400億ドルになる時期があると見積もっています。",
+    "オープンAI向け半導体の資金の大部分を同社が支える、との報道があります(12月20日。両社は未確認)。",
+    "AI向けは少数の大口顧客への依存が大きく、顧客の投資が鈍ると業績に響きやすいです。"
+   ],
+   "events": [],
+   "sources": [
+    {
+     "title": "SEC: ブロードコムの決算発表(2026年度第4四半期)",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001730168/000173016826000089/avgo-11012026x8kxex99.htm"
+    },
+    {
+     "title": "SEC: ブロードコムの年次報告書",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001730168/000173016826000094/avgo-20261101.htm"
+    },
+    {
+     "title": "CNBC: 12月9日の決算の報道",
+     "url": "https://www.cnbc.com/2026/12/09/broadcom-avgo-q4-2026-earnings-report.html"
+    },
+    {
+     "title": "Yahoo Finance: オープンAIとの資金面の関係の報道",
+     "url": "https://finance.yahoo.com/markets/stocks/article/broadcom-stock-wavers-after-report-reveals-deeper-financial-ties-to-openai-140544391.html"
+    }
+   ]
+  },
+  "AMD": {
+   "summary": "データセンター向けが伸びて過去最高の売上になりました。一方で輸出規制の影響や、大口顧客の資金繰りが気にされています。次の決算日は未確認です。",
+   "good": [
+    "7〜9月期の売上は134億ドルで前年より45%増、データセンター向けは85億ドルで97%増でした(11月3日発表)。",
+    "10〜12月期の売上は約170億ドル(上下3%)、前年より約66%増の見通しです。",
+    "複数の半導体をまとめた大型のAI用設備「Helios」の出荷を広げると会社は説明しています。"
+   ],
+   "risk": [
+    "7〜9月期は、ゲーム向けの弱さでパソコン・ゲーム部門の売上が8%減りました。",
+    "中国向けの一部のAI半導体は輸出許可を得ていましたが、新しい法律の影響がどこまで及ぶかは未確認です。",
+    "大口顧客のオープンAIは、貸し手の条件が厳しくなっていると報じられています。AMDの注文の延期や取り消しは確認されていません。"
+   ],
+   "events": [
+    {
+     "date": "2027-01-06",
+     "text": "家電・技術の展示会CES(9日まで)。半導体各社の発表に注目"
+    }
+   ],
+   "sources": [
+    {
+     "title": "SEC: AMDの2026年第3四半期決算発表",
+     "url": "https://www.sec.gov/Archives/edgar/data/0000002488/000000248826000188/q32026991.htm"
+    },
+    {
+     "title": "Yahoo Finance: 半導体の輸出規制法案と半導体株の下落",
+     "url": "https://finance.yahoo.com/markets/stocks/article/chip-stocks-fall-as-trump-lets-ai-chip-export-limits-on-china-become-law-152101656.html"
+    },
+    {
+     "title": "Yahoo Finance: 輸出規制法案の中身",
+     "url": "https://finance.yahoo.com/technology/ai/articles/chip-export-bill-stands-lose-185030128.html"
+    },
+    {
+     "title": "Yahoo Finance: オープンAIへの融資条件の報道",
+     "url": "https://finance.yahoo.com/markets/stocks/articles/why-broadcom-stepping-lenders-tighten-121829652.html"
+    }
+   ]
+  },
+  "MU": {
+   "summary": "記憶用半導体(メモリー)の不足で記録的な業績ですが、値上がりの勢いが鈍るとの予測や中国企業との競争が気にされ、株は下げる場面が出ています。",
+   "good": [
+    "9〜11月期(12月3日まで)の売上は約636億ドルで、1年前の約4.7倍でした。粗利益率(売上から作る費用を引いた割合)は87%です。",
+    "次の12〜2月期の売上は680億ドル(上下15億ドル)の見通しで、会社は2027年と2028年も供給の不足が強まるとみています。",
+    "AI向けの高速メモリー(HBM)は、2027年分が売り切れていると会社は説明しています。自社株買い(自社の株を買い戻すこと)の枠も広げました。"
+   ],
+   "risk": [
+    "調査会社TrendForceは、1〜3月のDRAM(主なメモリー)の契約価格の上昇が3〜8%と、前の3か月の10〜15%より鈍ると予測しました。",
+    "米国防総省が12月28日、中国のメモリー会社CXMTを軍に関わる企業の一覧から外しました。競争が強まることが心配されています(再指定の可能性は残ります)。",
+    "メモリーは価格の波が大きい事業です。需要が弱まったり各社の生産が増えたりすると、利益が急に減ることがあります。"
+   ],
+   "events": [],
+   "sources": [
+    {
+     "title": "SEC: マイクロンの2027年度第1四半期決算発表",
+     "url": "https://www.sec.gov/Archives/edgar/data/0000723125/000072312526000042/a2027q1ex991-pressrelease.htm"
+    },
+    {
+     "title": "Yahoo Finance: TrendForceの価格予測の報道",
+     "url": "https://finance.yahoo.com/markets/stocks/articles/trendforce-sees-memory-price-gains-203942757.html"
+    },
+    {
+     "title": "TNW: CXMTが国防総省の一覧から外れた",
+     "url": "https://thenextweb.com/news/us-removes-cxmt-pentagon-chinese-military-list"
+    },
+    {
+     "title": "Micron: 四半期決算の資料",
+     "url": "https://investors.micron.com/financials/quarterly-results/default.aspx"
+    }
+   ]
+  }
+ }
+}

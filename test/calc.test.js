@@ -41,3 +41,37 @@ test('公開データに含むのは株価と為替だけ', () => {
   const d = JSON.parse(fs.readFileSync(path.join(__dirname, '../site/data.json'), 'utf8'));
   assert.deepEqual(Object.keys(d).sort(), ['bars', 'prevClose', 'price', 'quoteTime', 'splits', 'updatedAt', 'usdJpy']);
 });
+
+const sim = { budget: 300000, buy: 20, sell: 30, buyRate: 150, sellRate: 150, spread: 0 };
+test('シミュレーション: 手計算と一致する', () => {
+  const r = C.simulate(sim); // 99口: 1980ドル+手数料9.801ドル、売却2970ドル−手数料14.7015ドル
+  assert.equal(r.shares, 99);
+  assert.ok(Math.abs(r.paid - 1989.801 * 150) < 0.01);
+  assert.ok(Math.abs(r.received - 2955.2985 * 150) < 0.01);
+  assert.ok(Math.abs(r.net - (2955.2985 - 1989.801) * 150 * 0.79685) < 0.01);
+});
+test('シミュレーション: 損失に税はかからず、同値でも費用の分だけ負ける', () => {
+  const r = C.simulate({ ...sim, sell: 20, spread: 0.25 });
+  assert.equal(r.tax, 0);
+  assert.ok(Math.abs(r.profit + r.buyFee + r.sellFee + r.fxCost) < 0.01);
+});
+test('シミュレーション: 手数料は上限22ドル、投資額以内で買える最大の口数', () => {
+  const r = C.simulate({ ...sim, budget: 3000000 });
+  assert.ok(Math.abs(r.buyFee - 22 * 150) < 0.01);
+  for (const budget of [3100, 50000, 299999, 700000, 1234567, 3000000, 1e12]) {
+    const x = C.simulate({ ...sim, budget, buy: 37.2, buyRate: 160.33, spread: 0.25 });
+    const next = (x.shares + 1) * 37.2;
+    assert.ok(x.paid <= budget && (next + Math.min(next * 0.00495, 22)) * 160.58 > budget, String(budget));
+  }
+});
+test('シミュレーション: 損益ゼロの株価と全損', () => {
+  const i = { ...sim, spread: 0.25 };
+  assert.ok(Math.abs(C.simulate({ ...i, sell: C.simulate(i).breakEven }).profit) < 0.01);
+  const zero = C.simulate({ ...i, sell: 0 });
+  assert.equal(zero.net, -zero.paid);
+});
+test('シミュレーション: 入力の検証', () => {
+  assert.equal(C.validateSim(sim), null);
+  assert.match(C.validateSim({ ...sim, budget: 1000 }), /1口も/);
+  for (const o of [{ budget: NaN }, { buy: 0 }, { sell: NaN }, { buyRate: 0 }]) assert.ok(C.validateSim({ ...sim, ...o }));
+});

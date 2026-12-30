@@ -4,6 +4,7 @@ SOXL の株価を見るためのスマホ用画面です。株価と為替だけ
 
 - `scripts/fetch.js`: 株価と為替を取得して `site/data.json` に保存
 - `site/`: 公開する画面
+- `site/sim.html`: 投資額と株価から、手数料と税を引いた損益を計算するページ
 - `test/`: `node --test`
 
 株価は Yahoo Finance の非公式な取得口によるもので、遅れや誤りがありえます。投資の助言ではありません。

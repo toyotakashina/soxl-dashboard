@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
+<title>損益シミュレーション - SOXL管理</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>損益シミュレーション</h1>
+    <a class="button" href="./">戻る</a>
+  </header>
+
+  <form id="sim" class="card" novalidate>
+    <label for="budget">投資額(円)</label>
+    <input id="budget" inputmode="numeric" autocomplete="off" placeholder="例 100,000">
+    <label for="buy">購入時の株価(ドル)</label>
+    <input id="buy" inputmode="decimal" autocomplete="off">
+    <label for="sell">売却時の株価(ドル)</label>
+    <input id="sell" inputmode="decimal" autocomplete="off">
+    <details id="fx">
+      <summary>為替と決済方法を変える ▾</summary>
+      <label for="buyRate">購入時の1ドル(円)</label>
+      <input id="buyRate" inputmode="decimal" autocomplete="off">
+      <label for="sellRate">売却時の1ドル(円)</label>
+      <input id="sellRate" inputmode="decimal" autocomplete="off">
+      <label for="settle">決済方法</label>
+      <select id="settle"><option value="yen">円貨決済(円で売買)</option><option value="usd">外貨決済(ドルで売買)</option></select>
+      <p class="sub">為替が空欄なら、最新の為替で計算します。円貨決済では、1ドルあたり片道0.25円の費用がかかります。</p>
+    </details>
+    <p id="rateText" class="sub"></p>
+  </form>
+
+  <p id="message" class="notice" role="status"></p>
+
+  <section id="result" class="card" aria-live="polite" hidden>
+    <h2 id="netLabel"></h2>
+    <p id="net" class="figure"></p>
+    <p id="netSub" class="sub"></p>
+    <dl id="details"></dl>
+  </section>
+
+  <footer>
+    <p>税金は、特定口座などで利益の20.315%がかかるとして計算します。他の損益との通算や、NISAは考えていません。</p>
+    <p>手数料はSBI証券の現物取引(約定代金の0.495%、上限22ドル、税込)です。売却時に米国でかかるわずかな費用(SEC Fee)、分配金、端数処理は含まないため、実際の金額とは少し違います。</p>
+    <p>入力した内容はこの端末の中だけに保存されます。計算の道具であり、投資の助言ではありません。</p>
+  </footer>
+</main>
+<script src="calc.js"></script>
+<script src="sim.js"></script>
+</body>
+</html>

@@ -52,6 +52,42 @@
     return null;
   }
 
-  const api = { profitJpy, limitPrice, zoneStatus, stopStatus, validate };
+  // 投資額・購入時と売却時の株価から、手数料と税を引いた損益を出す(円)
+  function simulate({ budget, buy, sell, buyRate, sellRate, spread }) {
+    const inRate = buyRate + spread; // 円貨決済は、買うときに高く、売るときに安く替わる
+    const outRate = sellRate - spread;
+    const cost = (n) => (n * buy + fee(n * buy)) * inRate;
+    let shares = Math.floor(budget / (buy * inRate));
+    while (shares > 0 && cost(shares) > budget) shares = Math.min(shares - 1, Math.floor(shares * budget / cost(shares)) + 1);
+    const proceeds = (price) => (shares * price - fee(shares * price)) * outRate;
+    const paid = cost(shares);
+    const received = proceeds(sell);
+    const profit = received - paid;
+    const tax = Math.max(0, profit) * 0.20315;
+    let lo = 0;
+    let hi = buy;
+    while (shares > 0 && proceeds(hi) < paid) hi *= 2;
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2;
+      if (proceeds(mid) < paid) lo = mid; else hi = mid;
+    }
+    return {
+      shares, paid, received, profit, tax, net: profit - tax, breakEven: hi,
+      buyFee: fee(shares * buy) * inRate, sellFee: fee(shares * sell) * outRate,
+      fxCost: spread * shares * (buy + sell),
+    };
+  }
+
+  function validateSim(i) {
+    const pos = (v) => Number.isFinite(v) && v > 0;
+    if (!pos(i.budget)) return '投資額は「100000」や「10万」のように入力してください。';
+    if (!pos(i.buy)) return '購入時の株価は0より大きい数字で入力してください。';
+    if (!Number.isFinite(i.sell) || i.sell < 0) return '売却時の株価は0以上の数字で入力してください。';
+    for (const r of [i.buyRate, i.sellRate]) if (!pos(r) || r < 50 || r > 500) return '為替は「160.5」のように1ドルの円額で入力してください。';
+    if (simulate(i).shares < 1) return 'この投資額では1口も買えません。投資額を増やすか、株価を確かめてください。';
+    return null;
+  }
+
+  const api = { profitJpy, limitPrice, zoneStatus, stopStatus, validate, simulate, validateSim };
   if (typeof module !== 'undefined') module.exports = api; else root.Calc = api;
 })(globalThis);

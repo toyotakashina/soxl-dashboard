@@ -77,3 +77,13 @@ input { font: inherit; font-size: 16px; width: 130px; flex: none; min-height: 44
 input[type="date"] { width: 160px; }
 .error { color: var(--critical); font-size: 14px; margin-top: 12px; min-height: 1.6em; }
 .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.headActions { display: flex; gap: 8px; }
+.button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; text-decoration: none; }
+#sim label { display: block; margin-top: 12px; }
+#sim > label:first-child { margin-top: 0; }
+#sim input, #sim select { width: 100%; margin-top: 4px; }
+#sim .sub { margin-top: 8px; }
+select { font: inherit; font-size: 16px; min-height: 44px; padding: 0 10px; color: var(--ink); background: var(--page); border: 1px solid var(--axis); border-radius: 8px; }
+#details { margin-top: 8px; }
+#details dd { white-space: nowrap; font-variant-numeric: tabular-nums; }
+footer p + p { margin-top: 8px; }

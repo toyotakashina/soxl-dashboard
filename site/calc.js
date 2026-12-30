@@ -112,6 +112,31 @@
     };
   }
 
+  // 株価が stopPercent% 下がって売ったとき、損失が maxLoss 円以内に収まる最大の口数
+  function sharesForLoss({ maxLoss, stopPercent, buy, buyRate, sellRate, spread }) {
+    const stop = buy * (1 - stopPercent / 100);
+    const paid = (n) => (n * buy + fee(n * buy)) * (buyRate + spread);
+    const loss = (n) => paid(n) - (n * stop - fee(n * stop)) * (sellRate - spread);
+    let hi = 1;
+    while (loss(hi) <= maxLoss && hi < 1e9) hi *= 2;
+    if (hi >= 1e9) return null; // 円安などで、下がっても損にならない条件
+    let lo = 0;
+    while (hi - lo > 1) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (loss(mid) <= maxLoss) lo = mid; else hi = mid;
+    }
+    return { shares: lo, stop, paid: paid(lo), loss: loss(lo), next: loss(1) };
+  }
+
+  function validateRisk(i) {
+    const pos = (v) => Number.isFinite(v) && v > 0;
+    if (!pos(i.maxLoss)) return '損してもよい金額は「50000」や「5万」のように入力してください。';
+    if (!pos(i.stopPercent) || i.stopPercent >= 100) return '何%下がったら売るかは、1〜99の数字で入力してください。';
+    if (!pos(i.buy)) return '購入時の株価は0より大きい数字で入力してください。';
+    for (const r of [i.buyRate, i.sellRate]) if (!pos(r) || r < 50 || r > 500) return '為替は「160.5」のように1ドルの円額で入力してください。';
+    return null;
+  }
+
   function validateSim(i) {
     const pos = (v) => Number.isFinite(v) && v > 0;
     if (!pos(i.budget)) return '投資額は「100000」や「10万」のように入力してください。';
@@ -122,6 +147,6 @@
     return null;
   }
 
-  const api = { profitJpy, limitPrice, zoneStatus, stopStatus, validate, stats, trend, rateOn, simulate, validateSim };
+  const api = { profitJpy, limitPrice, zoneStatus, stopStatus, validate, stats, trend, rateOn, simulate, validateSim, sharesForLoss, validateRisk };
   if (typeof module !== 'undefined') module.exports = api; else root.Calc = api;
 })(globalThis);

@@ -79,10 +79,10 @@ input[type="date"] { width: 160px; }
 .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 .headActions { display: flex; gap: 8px; }
 .button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 8px; text-decoration: none; }
-#sim label { display: block; margin-top: 12px; }
+:is(#sim, #risk) label { display: block; margin-top: 12px; }
 #sim > label:first-child { margin-top: 0; }
-#sim input, #sim select { width: 100%; margin-top: 4px; }
-#sim .sub { margin-top: 8px; }
+:is(#sim, #risk) input, :is(#sim, #risk) select { width: 100%; margin-top: 4px; }
+:is(#sim, #risk) .sub { margin-top: 8px; }
 select { font: inherit; font-size: 16px; min-height: 44px; padding: 0 10px; color: var(--ink); background: var(--page); border: 1px solid var(--axis); border-radius: 8px; }
 #details { margin-top: 8px; }
 #details dd { white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -102,3 +102,7 @@ li + li { margin-top: 4px; }
 #compare td { padding: 2px 0; }
 #compare button { min-height: 40px; padding: 0 10px; border-color: transparent; color: var(--accent); font-weight: 600; margin-left: -10px; }
 #compare button[aria-pressed="true"] { border-color: var(--axis); }
+#sim a { color: var(--accent); display: inline-flex; align-items: center; min-height: 32px; }
+#table table { margin-top: 8px; }
+#riskList { margin: 4px 0 12px; }
+#risk .primary { width: 100%; }

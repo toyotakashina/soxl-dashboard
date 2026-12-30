@@ -97,3 +97,22 @@ test('状況の数字', () => {
   assert.match(C.trend({ ma50: 5, ma200: -8 }), /50日の平均より高く、200日の平均より安い/);
   assert.equal(C.stats([['2026-01-01', 10], ['2026-01-02', 11]]).ma200, null);
 });
+
+test('損失から口数: 上限以内で最大の口数になる', () => {
+  for (const [maxLoss, stopPercent, spread] of [[10000, 20, 0.25], [50000, 30, 0], [300000, 30, 0.25], [1000000, 5, 0.25]]) {
+    const i = { maxLoss, stopPercent, buy: 37.2, buyRate: 162.45, sellRate: 162.45, spread };
+    const r = C.sharesForLoss(i);
+    const s = C.simulate({ ...i, budget: Math.ceil(r.paid), sell: r.stop });
+    assert.equal(s.shares, r.shares); // 投資額に入れても同じ口数になる
+    assert.ok(Math.abs(-s.net - r.loss) < 0.01 && r.loss <= maxLoss);
+    const more = C.simulate({ ...i, budget: Math.ceil(r.paid * (r.shares + 1) / r.shares) + 10, sell: r.stop });
+    assert.ok(more.shares > r.shares && -more.net > maxLoss);
+  }
+});
+test('損失から口数: 1口も買えない場合と入力の誤り', () => {
+  const i = { maxLoss: 100, stopPercent: 20, buy: 37.2, buyRate: 160, sellRate: 160, spread: 0 };
+  assert.equal(C.sharesForLoss(i).shares, 0);
+  assert.equal(C.sharesForLoss({ ...i, sellRate: 300 }), null);
+  assert.equal(C.validateRisk(i), null);
+  for (const o of [{ maxLoss: NaN }, { stopPercent: 0 }, { stopPercent: 100 }, { buy: 0 }, { buyRate: 1 }]) assert.ok(C.validateRisk({ ...i, ...o }));
+});

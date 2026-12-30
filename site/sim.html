@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <main>
@@ -26,6 +26,7 @@
     <select id="symbol"></select>
     <label for="budget">投資額(円)</label>
     <input id="budget" inputmode="numeric" autocomplete="off" placeholder="例 100,000">
+    <p class="sub"><a href="#risk">投資額に迷ったら、損してもよい金額から計算する</a></p>
     <label for="buy">購入時の株価(ドル)</label>
     <input id="buy" inputmode="decimal" autocomplete="off">
     <label for="sell">売却時の株価(ドル)</label>
@@ -48,6 +49,32 @@
     <dl id="details"></dl>
   </section>
 
+  <section id="table" class="card" hidden>
+    <h2>売却価格ごとの早見表</h2>
+    <p id="tableSub" class="sub"></p>
+    <table><thead><tr><th>値動き</th><th>売却株価</th><th>実際の損益</th></tr></thead><tbody id="tableRows"></tbody></table>
+    <p class="sub">手数料と為替の費用を含み、利益からは税金も引いた金額です。</p>
+  </section>
+
+  <form id="risk" class="card" novalidate>
+    <h2>損してもよい金額から口数を計算</h2>
+    <label for="maxLoss">損してもよい金額(円)</label>
+    <input id="maxLoss" inputmode="numeric" autocomplete="off" placeholder="例 10,000">
+    <label for="stopPercent">何%下がったら売るか</label>
+    <input id="stopPercent" inputmode="decimal" autocomplete="off" placeholder="例 20">
+    <p class="sub">購入時の株価、為替、決済方法は、上の入力を使います。</p>
+    <div id="riskResult" aria-live="polite">
+      <p id="riskMessage" class="sub"></p>
+      <div id="riskBody" hidden>
+        <h3>買える口数の上限</h3>
+        <p id="riskShares" class="figure"></p>
+        <dl id="riskList"></dl>
+        <button id="useBudget" type="button" class="primary">この金額を投資額に入れる</button>
+        <p class="sub">株価が急に下がると、決めた価格より安く売れて、損がこれより大きくなることがあります。この口数をすすめるものではありません。</p>
+      </div>
+    </div>
+  </form>
+
   <footer>
     <p>税金は、特定口座などで利益の20.315%がかかるとして計算します。他の損益との通算や、NISAは考えていません。</p>
     <p>手数料はSBI証券の現物取引(約定代金の0.495%、上限22ドル、税込)です。売却時に米国でかかるわずかな費用(SEC Fee)、分配金、端数処理は含まないため、実際の金額とは少し違います。</p>
@@ -55,7 +82,7 @@
   </footer>
 </main>
 <script src="symbols.js?v=3"></script>
-<script src="calc.js?v=4"></script>
-<script src="sim.js?v=3"></script>
+<script src="calc.js?v=5"></script>
+<script src="sim.js?v=5"></script>
 </body>
 </html>

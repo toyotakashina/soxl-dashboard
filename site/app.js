@@ -83,6 +83,14 @@ function renderHolding(s) {
   $('stopSub').textContent = s.stopPrice
     ? `有効期限 ${s.stopExpiry.replaceAll('-', '/')}${st.days >= 0 ? `(あと${st.days}日)` : '(期限切れ)'}。この価格で売れた場合の損益は約${signedMan(Calc.profitJpy(s, s.stopPrice, data.usdJpy))}。価格が飛ぶと、これより悪くなることがあります。`
     : 'SBI証券で注文を出したら、設定に価格と有効期限を入力してください。';
+  calendarLink('stopCalendar', s.stopPrice ? s.stopExpiry : '');
+}
+
+// 期限があるときだけ、カレンダーへのリンクを出す
+function calendarLink(id, expiry) {
+  const url = Calc.reminderUrl(symbol, expiry || '', todayJst());
+  $(id).hidden = !url;
+  if (url) $(id).href = url; else $(id).removeAttribute('href');
 }
 
 function renderPlan(s) {
@@ -274,6 +282,7 @@ function openSettings() {
   for (const k of ['zoneLow', 'zoneHigh', 'target', 'shares', 'cost', 'buyDate', 'buyRate', 'stopPrice', 'stopExpiry']) f[k].value = s[k] || '';
   f.maxLossMan.value = s.maxLoss ? s.maxLoss / 10000 : '';
   $('formError').textContent = '';
+  calendarLink('formCalendar', f.stopExpiry.value);
   $('settingsTitle').textContent = `${symbol} の設定`;
   $('settings').showModal();
 }
@@ -286,6 +295,7 @@ function fillRate() {
   $('formError').textContent = rate ? '' : 'この日の為替は取得できませんでした。SBI証券の画面で確かめて入力してください。';
 }
 $('form').elements.buyDate.addEventListener('change', fillRate);
+$('form').elements.stopExpiry.addEventListener('change', (e) => calendarLink('formCalendar', e.target.value));
 
 $('form').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -350,6 +360,15 @@ async function refresh() {
     $('notice').hidden = false;
   }
 }
+// ---- 市場の予定表
+$('calendarUrl').textContent = new URL('calendar.ics', location.href).href;
+$('calendarCopy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('calendarUrl').textContent);
+    $('calendarMessage').textContent = 'コピーしました。';
+  } catch { $('calendarMessage').textContent = '自動でコピーできませんでした。上のURLを長押しするか選んで、コピーしてください。'; }
+});
+
 // ---- 設定の控え
 const say = (t) => { $('backupMessage').textContent = t; };
 function makeBackup() {

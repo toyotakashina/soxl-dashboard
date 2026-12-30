@@ -3,3 +3,4 @@ node_modules/
 site/data-*.json
 site/summary.json
 site/notes.json
+site/calendar.ics

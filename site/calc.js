@@ -39,6 +39,22 @@
     return { level: 'good', text: `有効期限まであと${days}日`, days };
   }
 
+  // 逆指値の出し直しを思い出すための、Googleカレンダーの登録画面。期限の7日前(過ぎていれば今日)
+  // 金額・口数・株価は外へ出さない
+  function reminderUrl(symbol, expiry, today) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(expiry) || expiry < today) return null;
+    const plus = (d, n) => new Date(Date.parse(d) + n * 86400000).toISOString().slice(0, 10);
+    const week = plus(expiry, -7);
+    const date = week < today ? today : week;
+    const q = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: `${symbol}の逆指値を出し直す(期限 ${Number(expiry.slice(5, 7))}/${Number(expiry.slice(8))})`,
+      dates: `${date}/${plus(date, 1)}`.replaceAll('-', ''),
+      details: '期限が切れると注文は消えます。SBI証券の「注文照会」で、注文が残っているか確かめてください。',
+    });
+    return `https://calendar.google.com/calendar/render?${q}`;
+  }
+
   function validate(s) {
     const pos = (v) => Number.isFinite(v) && v > 0;
     if (!pos(s.zoneLow) || !pos(s.zoneHigh) || s.zoneLow >= s.zoneHigh) return '購入ゾーンは「下限 < 上限」で入力してください';
@@ -147,6 +163,6 @@
     return null;
   }
 
-  const api = { profitJpy, limitPrice, zoneStatus, stopStatus, validate, stats, trend, rateOn, simulate, validateSim, sharesForLoss, validateRisk };
+  const api = { profitJpy, limitPrice, zoneStatus, stopStatus, reminderUrl, validate, stats, trend, rateOn, simulate, validateSim, sharesForLoss, validateRisk };
   if (typeof module !== 'undefined') module.exports = api; else root.Calc = api;
 })(globalThis);

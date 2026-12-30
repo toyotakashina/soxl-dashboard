@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <main>
@@ -66,6 +66,7 @@
     <p id="stopPrice" class="figure"></p>
     <p id="stopText" class="status"></p>
     <p id="stopSub" class="sub"></p>
+    <a id="stopCalendar" class="button" target="_blank" rel="noopener noreferrer" hidden>期限をカレンダーに追加</a>
   </section>
 
   <section id="plan" class="card" hidden>
@@ -93,6 +94,24 @@
     <h2>銘柄を比べる</h2>
     <table><thead><tr><th>銘柄</th><th>1か月</th><th>1年</th><th>高値から</th><th>1日の動き</th></tr></thead><tbody id="compareRows"></tbody></table>
     <p class="sub">「高値から」は1年で最も高い終値からの下げ、「1日の動き」は最近3か月の平均です。大きいほど、増えるのも減るのも速くなります。並びは種類ごとで、おすすめ順ではありません。</p>
+  </section>
+
+  <section id="calendar" class="card">
+    <h2>市場の予定をカレンダーに入れる</h2>
+    <p class="sub">米国市場の休み、金利や雇用の発表、決算などの予定を、Googleカレンダーに自動で表示できます。最初に一度だけ、PCのブラウザーで登録します。</p>
+    <details>
+      <summary>登録のしかた ▾</summary>
+      <ol>
+        <li>下のボタンで、予定表のURLをコピーします。</li>
+        <li>PCで<a href="https://calendar.google.com/calendar/r/settings/addbyurl" target="_blank" rel="noopener noreferrer">Googleカレンダーの「URLで追加」</a>を開きます。</li>
+        <li>右上の丸い写真で、使いたいアカウントになっているか確かめます。</li>
+        <li>URLを貼り付けて「カレンダーを追加」を押します。</li>
+      </ol>
+      <p id="calendarUrl" class="url"></p>
+      <button id="calendarCopy" type="button">URLをコピー</button>
+      <p id="calendarMessage" class="sub" role="status"></p>
+      <p class="sub">反映には半日から1日ほどかかることがあります。日付は米国のもので、日本ではその日の夜から翌朝です。</p>
+    </details>
   </section>
 
   <section id="backup" class="card">
@@ -145,6 +164,8 @@
       <p class="sub">為替は、購入日を選ぶと自動で入ります。購入日も為替も空欄なら、最新の為替を使います。SBI証券で実際の為替が分かったら、その数字に直すと正確です。</p>
       <label>売りの逆指値(ドル)<input name="stopPrice" type="number" inputmode="decimal" step="any"></label>
       <label>逆指値の有効期限<input name="stopExpiry" type="date"></label>
+      <a id="formCalendar" class="button" target="_blank" rel="noopener noreferrer" hidden>期限をカレンダーに追加</a>
+      <p class="sub">期限の7日前に「出し直す」という予定を作ります。金額や口数は入りません。</p>
     </fieldset>
     <p id="formError" class="error" role="alert"></p>
     <div class="actions">
@@ -154,8 +175,8 @@
   </form>
 </dialog>
 <script src="symbols.js?v=6"></script>
-<script src="calc.js?v=6"></script>
+<script src="calc.js?v=7"></script>
 <script src="backup.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

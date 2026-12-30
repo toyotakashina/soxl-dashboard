@@ -183,19 +183,29 @@ function renderChart(s) {
 function openSettings() {
   const f = $('form').elements;
   const s = settings || {};
-  for (const k of ['zoneLow', 'zoneHigh', 'target', 'shares', 'cost', 'buyRate', 'stopPrice', 'stopExpiry']) f[k].value = s[k] || '';
+  for (const k of ['zoneLow', 'zoneHigh', 'target', 'shares', 'cost', 'buyDate', 'buyRate', 'stopPrice', 'stopExpiry']) f[k].value = s[k] || '';
   f.maxLossMan.value = s.maxLoss ? s.maxLoss / 10000 : '';
   $('formError').textContent = '';
   $('settings').showModal();
 }
 
+// 購入日の為替を入れる。日付が空なら最新の為替
+function fillRate() {
+  const f = $('form').elements;
+  const rate = data && Calc.rateOn(data.fx, data.usdJpy, f.buyDate.value);
+  f.buyRate.value = rate || '';
+  $('formError').textContent = rate ? '' : 'この日の為替は取得できませんでした。SBI証券の画面で確かめて入力してください。';
+}
+$('form').elements.buyDate.addEventListener('change', fillRate);
+
 $('form').addEventListener('submit', (e) => {
   e.preventDefault();
   const f = e.target.elements;
+  if (Number(f.shares.value) > 0 && !f.buyRate.value) fillRate();
   const n = (k) => Number(f[k].value) || 0;
   const s = {
     zoneLow: n('zoneLow'), zoneHigh: n('zoneHigh'), target: n('target'), maxLoss: n('maxLossMan') * 10000,
-    shares: n('shares'), cost: n('cost'), buyRate: n('buyRate'), stopPrice: n('stopPrice'), stopExpiry: f.stopExpiry.value,
+    shares: n('shares'), cost: n('cost'), buyDate: f.buyDate.value, buyRate: n('buyRate'), stopPrice: n('stopPrice'), stopExpiry: f.stopExpiry.value,
     savedOn: todayJst(),
   };
   const error = Calc.validate(s);

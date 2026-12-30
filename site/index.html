@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main>
@@ -95,7 +95,9 @@
       <legend>購入した後に入力</legend>
       <label>口数<input name="shares" type="number" inputmode="numeric" step="1"></label>
       <label>購入単価(ドル)<input name="cost" type="number" inputmode="decimal" step="any"></label>
+      <label>購入日<input name="buyDate" type="date"></label>
       <label>購入時の為替(1ドル=円)<input name="buyRate" type="number" inputmode="decimal" step="any"></label>
+      <p class="sub">為替は、購入日を選ぶと自動で入ります。購入日も為替も空欄なら、最新の為替を使います。SBI証券で実際の為替が分かったら、その数字に直すと正確です。</p>
       <label>売りの逆指値(ドル)<input name="stopPrice" type="number" inputmode="decimal" step="any"></label>
       <label>逆指値の有効期限<input name="stopExpiry" type="date"></label>
     </fieldset>
@@ -106,7 +108,7 @@
     </div>
   </form>
 </dialog>
-<script src="calc.js"></script>
-<script src="app.js"></script>
+<script src="calc.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

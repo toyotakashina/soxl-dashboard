@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main>
@@ -28,17 +28,13 @@
     <input id="buy" inputmode="decimal" autocomplete="off">
     <label for="sell">売却時の株価(ドル)</label>
     <input id="sell" inputmode="decimal" autocomplete="off">
-    <details id="fx">
-      <summary>為替と決済方法を変える ▾</summary>
-      <label for="buyRate">購入時の1ドル(円)</label>
-      <input id="buyRate" inputmode="decimal" autocomplete="off">
-      <label for="sellRate">売却時の1ドル(円)</label>
-      <input id="sellRate" inputmode="decimal" autocomplete="off">
-      <label for="settle">決済方法</label>
-      <select id="settle"><option value="yen">円貨決済(円で売買)</option><option value="usd">外貨決済(ドルで売買)</option></select>
-      <p class="sub">為替が空欄なら、最新の為替で計算します。円貨決済では、1ドルあたり片道0.25円の費用がかかります。</p>
-    </details>
-    <p id="rateText" class="sub"></p>
+    <label for="buyRate">購入時の為替(1ドル=円)</label>
+    <input id="buyRate" inputmode="decimal" autocomplete="off">
+    <label for="sellRate">売却時の為替(1ドル=円)</label>
+    <input id="sellRate" inputmode="decimal" autocomplete="off">
+    <label for="settle">決済方法</label>
+    <select id="settle"><option value="yen">円貨決済(円で売買)</option><option value="usd">外貨決済(ドルで売買)</option></select>
+    <p class="sub">購入時の株価と為替には、最新の値が自動で入ります。変えたいときは書き直してください。空欄に戻すと最新の値で計算します。</p>
   </form>
 
   <p id="message" class="notice" role="status"></p>
@@ -56,7 +52,7 @@
     <p>入力した内容はこの端末の中だけに保存されます。計算の道具であり、投資の助言ではありません。</p>
   </footer>
 </main>
-<script src="calc.js"></script>
-<script src="sim.js"></script>
+<script src="calc.js?v=2"></script>
+<script src="sim.js?v=2"></script>
 </body>
 </html>

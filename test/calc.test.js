@@ -39,7 +39,7 @@ test('入力の検証', () => {
 });
 test('公開データに含むのは株価と為替だけ', () => {
   const d = JSON.parse(fs.readFileSync(path.join(__dirname, '../site/data.json'), 'utf8'));
-  assert.deepEqual(Object.keys(d).sort(), ['bars', 'prevClose', 'price', 'quoteTime', 'splits', 'updatedAt', 'usdJpy']);
+  assert.deepEqual(Object.keys(d).sort(), ['bars', 'fx', 'prevClose', 'price', 'quoteTime', 'splits', 'updatedAt', 'usdJpy']);
 });
 
 const sim = { budget: 300000, buy: 20, sell: 30, buyRate: 150, sellRate: 150, spread: 0 };
@@ -69,6 +69,14 @@ test('シミュレーション: 損益ゼロの株価と全損', () => {
   assert.ok(Math.abs(C.simulate({ ...i, sell: C.simulate(i).breakEven }).profit) < 0.01);
   const zero = C.simulate({ ...i, sell: 0 });
   assert.equal(zero.net, -zero.paid);
+});
+test('購入日の為替', () => {
+  const fx = [['2026-01-08', 150], ['2026-01-09', 151], ['2026-01-12', 152]];
+  assert.equal(C.rateOn(fx, 155, '2026-01-09'), 151);
+  assert.equal(C.rateOn(fx, 155, '2026-01-11'), 151); // 週末は直前の営業日
+  assert.equal(C.rateOn(fx, 155, ''), 155);
+  assert.equal(C.rateOn(fx, 155, '2025-12-31'), null);
+  assert.equal(C.rateOn(undefined, 155, '2026-01-09'), null);
 });
 test('シミュレーション: 入力の検証', () => {
   assert.equal(C.validateSim(sim), null);

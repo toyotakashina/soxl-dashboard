@@ -4,7 +4,8 @@ const FIELDS = ['budget', 'buy', 'sell', 'buyRate', 'sellRate', 'settle'];
 const $ = (id) => document.getElementById(id);
 const yen = (n) => `${Math.round(Math.abs(n)).toLocaleString('ja-JP')}円`;
 const signedYen = (n) => (Math.round(n) === 0 ? '0円' : `${n > 0 ? '+' : '−'}${yen(n)}`);
-let rate = 0;
+const latest = { buy: null, buyRate: null, sellRate: null }; // 自動で入れる最新の値
+const auto = new Set(); // 自動で入れたままの欄(古い値が残らないよう保存しない)
 
 // 全角の数字、カンマ、単位が混ざっていても読む。空欄は null、読めなければ NaN
 function number(id) {
@@ -26,13 +27,13 @@ function rows(list) {
 
 function update() {
   const i = {
-    budget: number('budget'), buy: number('buy'), sell: number('sell'),
-    buyRate: number('buyRate') ?? rate, sellRate: number('sellRate') ?? rate,
+    budget: number('budget'), buy: number('buy') ?? latest.buy, sell: number('sell'),
+    buyRate: number('buyRate') ?? latest.buyRate, sellRate: number('sellRate') ?? latest.sellRate,
     spread: $('settle').value === 'yen' ? 0.25 : 0,
   };
-  $('rateText').textContent = i.buyRate > 0 && i.sellRate > 0 ? `購入時 1ドル=${i.buyRate}円、売却時 1ドル=${i.sellRate}円で計算` : '';
-  const missing = i.budget === null || i.buy === null || i.sell === null;
-  const error = missing ? '投資額、購入時の株価、売却時の株価を入力してください。' : Calc.validateSim(i);
+  const missing = [['budget', '投資額'], ['buy', '購入時の株価'], ['sell', '売却時の株価'], ['buyRate', '購入時の為替'], ['sellRate', '売却時の為替']]
+    .filter(([k]) => i[k] === null).map(([, name]) => name);
+  const error = missing.length ? `${missing.join('と')}を入力すると、ここに損益が出ます。` : Calc.validateSim(i);
   $('message').hidden = !error;
   $('message').textContent = error || '';
   $('result').hidden = !!error;
@@ -60,17 +61,19 @@ try {
   const s = JSON.parse(localStorage.getItem(SIM_KEY)) || {};
   for (const k of FIELDS) if (typeof s[k] === 'string') $(k).value = s[k];
   if (!$('settle').value) $('settle').value = 'yen';
-  $('fx').open = !!(s.buyRate || s.sellRate || s.settle === 'usd');
 } catch { /* 保存が使えなくても計算はできる */ }
 
-$('sim').addEventListener('input', () => {
-  try { localStorage.setItem(SIM_KEY, JSON.stringify(Object.fromEntries(FIELDS.map((k) => [k, $(k).value])))); } catch { /* 同上 */ }
+$('sim').addEventListener('input', (e) => {
+  auto.delete(e.target.id);
+  try { localStorage.setItem(SIM_KEY, JSON.stringify(Object.fromEntries(FIELDS.map((k) => [k, auto.has(k) ? '' : $(k).value])))); } catch { /* 同上 */ }
   update();
 });
 $('sim').addEventListener('submit', (e) => e.preventDefault());
 
 fetch('data.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => {
-  rate = d.usdJpy;
-  $('buy').placeholder = `今 ${d.price}`;
-  $('buyRate').placeholder = $('sellRate').placeholder = `今 ${rate}`;
-}).catch(() => { $('fx').open = true; }).finally(update);
+  Object.assign(latest, { buy: d.price, buyRate: d.usdJpy, sellRate: d.usdJpy });
+  for (const k in latest) {
+    $(k).placeholder = `最新 ${latest[k]}`;
+    if (!$(k).value) { $(k).value = latest[k]; auto.add(k); }
+  }
+}).catch(() => { /* 取得できないときは手で入力してもらう */ }).finally(update);

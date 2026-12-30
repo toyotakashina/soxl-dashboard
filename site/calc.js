@@ -52,6 +52,14 @@
     return null;
   }
 
+  // その日の為替。休日は直前の値。日付がなければ最新、記録より古い日は null
+  function rateOn(fx, latest, date) {
+    if (!date) return latest;
+    let rate = null;
+    for (const [d, r] of fx || []) if (d <= date) rate = r;
+    return rate;
+  }
+
   // 投資額・購入時と売却時の株価から、手数料と税を引いた損益を出す(円)
   function simulate({ budget, buy, sell, buyRate, sellRate, spread }) {
     const inRate = buyRate + spread; // 円貨決済は、買うときに高く、売るときに安く替わる
@@ -88,6 +96,6 @@
     return null;
   }
 
-  const api = { profitJpy, limitPrice, zoneStatus, stopStatus, validate, simulate, validateSim };
+  const api = { profitJpy, limitPrice, zoneStatus, stopStatus, validate, rateOn, simulate, validateSim };
   if (typeof module !== 'undefined') module.exports = api; else root.Calc = api;
 })(globalThis);

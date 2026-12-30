@@ -26,7 +26,7 @@ const nyDate = (sec) => new Date(sec * 1000).toLocaleDateString('en-CA', { timeZ
 const round = (n, d) => Number(n.toFixed(d));
 
 async function main() {
-  const [s, fx] = await Promise.all([chart('SOXL', '1y'), chart('JPY=X', '5d')]);
+  const [s, fx] = await Promise.all([chart('SOXL', '1y'), chart('JPY=X', '1y')]);
   const price = s.meta.regularMarketPrice;
   const usdJpy = fx.meta.regularMarketPrice;
   const date = nyDate(s.meta.regularMarketTime);
@@ -37,6 +37,12 @@ async function main() {
     .map(([d, c]) => [d, round(c, 2)]);
   if (!(price > 0) || !(usdJpy > 0) || !bars.length) throw new Error('株価か為替のデータが欠けています');
   bars.push([date, round(price, 2)]);
+  // 日ごとの為替。購入日から当時の為替を調べるために使う
+  const rates = fx.indicators.quote[0].close;
+  const fxBars = fx.timestamp
+    .map((t, i) => [new Date(t * 1000).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), rates[i]])
+    .filter(([, c]) => Number.isFinite(c))
+    .map(([d, c]) => [d, round(c, 2)]);
   const data = {
     price: round(price, 2),
     prevClose: bars.at(-2)[1],
@@ -45,6 +51,7 @@ async function main() {
     usdJpy: round(usdJpy, 2),
     splits: Object.values(s.events?.splits || {}).map((x) => ({ date: nyDate(x.date), ratio: x.splitRatio })),
     bars,
+    fx: fxBars,
   };
   fs.writeFileSync(path.join(__dirname, '..', 'site', 'data.json'), JSON.stringify(data) + '\n');
   console.log(`SOXL ${data.price} (${date}) / 1ドル=${data.usdJpy}円`);

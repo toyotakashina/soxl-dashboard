@@ -87,3 +87,18 @@ select { font: inherit; font-size: 16px; min-height: 44px; padding: 0 10px; colo
 #details { margin-top: 8px; }
 #details dd { white-space: nowrap; font-variant-numeric: tabular-nums; }
 footer p + p { margin-top: 8px; }
+h1 { min-width: 0; }
+#symbol { font-size: 16px; font-weight: 600; max-width: 100%; }
+main > header #symbol { width: 100%; background: var(--surface); }
+main > header h1:has(select) { flex: 1 1 100%; }
+main > header h1:has(select) + .headActions { flex: 1; }
+main > header h1:has(select) + .headActions > * { flex: 1; justify-content: center; }
+h3 { font-size: 14px; margin: 14px 0 4px; }
+ul { margin: 0; padding-left: 1.3em; font-size: 15px; }
+li + li { margin-top: 4px; }
+#notesBody > p, #trend { margin-top: 8px; font-size: 15px; }
+#notesBody a { color: var(--accent); overflow-wrap: anywhere; }
+#compare table { font-size: 14px; margin: 8px 0; }
+#compare td { padding: 2px 0; }
+#compare button { min-height: 40px; padding: 0 10px; border-color: transparent; color: var(--accent); font-weight: 600; margin-left: -10px; }
+#compare button[aria-pressed="true"] { border-color: var(--axis); }

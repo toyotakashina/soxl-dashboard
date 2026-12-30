@@ -1,2 +1,5 @@
 node_modules/
 .env
+site/data-*.json
+site/summary.json
+site/notes.json

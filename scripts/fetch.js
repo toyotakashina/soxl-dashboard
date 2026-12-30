@@ -1,7 +1,9 @@
 'use strict';
-// 株価と為替だけを取得して site/data.json に書く。個人の設定は扱わない。
+// 株価と為替だけを取得して site/ に書く。個人の設定は扱わない。
 const fs = require('node:fs');
 const path = require('node:path');
+const Symbols = require('../site/symbols.js');
+const { stats } = require('../site/calc.js');
 
 async function chart(symbol, range) {
   let last;
@@ -25,8 +27,9 @@ async function chart(symbol, range) {
 const nyDate = (sec) => new Date(sec * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 const round = (n, d) => Number(n.toFixed(d));
 
-async function main() {
-  const [s, fx] = await Promise.all([chart('SOXL', '1y'), chart('JPY=X', '1y')]);
+const write = (name, data) => fs.writeFileSync(path.join(__dirname, '..', 'site', name), JSON.stringify(data) + '\n');
+
+function build(s, fx) {
   const price = s.meta.regularMarketPrice;
   const usdJpy = fx.meta.regularMarketPrice;
   const date = nyDate(s.meta.regularMarketTime);
@@ -43,7 +46,7 @@ async function main() {
     .map((t, i) => [new Date(t * 1000).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), rates[i]])
     .filter(([, c]) => Number.isFinite(c))
     .map(([d, c]) => [d, round(c, 2)]);
-  const data = {
+  return {
     price: round(price, 2),
     prevClose: bars.at(-2)[1],
     quoteTime: s.meta.regularMarketTime,
@@ -53,8 +56,24 @@ async function main() {
     bars,
     fx: fxBars,
   };
-  fs.writeFileSync(path.join(__dirname, '..', 'site', 'data.json'), JSON.stringify(data) + '\n');
-  console.log(`SOXL ${data.price} (${date}) / 1ドル=${data.usdJpy}円`);
+}
+
+async function main() {
+  const fx = await chart('JPY=X', '1y');
+  const rows = {};
+  for (const { id } of Symbols.list) {
+    try {
+      const data = build(await chart(id, '1y'), fx);
+      write(Symbols.file(id), data);
+      const t = stats(data.bars);
+      rows[id] = { month: t.month, year: t.year, fromHigh: t.fromHigh, move: t.move };
+      console.log(`${id} ${data.price} (${data.bars.at(-1)[0]})`);
+    } catch (e) {
+      if (id === 'SOXL') throw e;
+      console.error(`${id} は飛ばします: ${e.message}`); // 1銘柄の失敗で全体を止めない
+    }
+  }
+  write('summary.json', { updatedAt: Math.floor(Date.now() / 1000), rows });
 }
 
 main().catch((e) => { console.error(e.message); process.exitCode = 1; });

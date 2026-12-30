@@ -1,6 +1,7 @@
 'use strict';
-const KEY = 'soxl-settings-v1';
 const $ = (id) => document.getElementById(id);
+let symbol = Symbols.current();
+const key = () => (symbol === 'SOXL' ? 'soxl-settings-v1' : `settings-v1-${symbol}`);
 const usd = (n) => `$${n.toFixed(2)}`;
 const signed = (n) => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}%`;
 const man = (n) => `${(Math.abs(n) / 10000).toFixed(1)}万円`;
@@ -9,12 +10,14 @@ const tokyo = (sec, o) => new Date(sec * 1000).toLocaleString('ja-JP', { timeZon
 const todayJst = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Tokyo' });
 
 let data = null;
+let notes = null;
+let summary = null;
 let days = 65;
 let settings = load();
 
 function load() {
   try {
-    const s = JSON.parse(localStorage.getItem(KEY));
+    const s = JSON.parse(localStorage.getItem(key()));
     return s && Calc.validate(s) === null ? s : null;
   } catch { return null; }
 }
@@ -24,7 +27,19 @@ function status(el, level, text) { el.dataset.level = level; el.textContent = te
 function render() {
   const s = settings;
   $('setup').hidden = !!s;
-  if (!data) return;
+  $('about').textContent = Symbols.get(symbol).about;
+  $('simLink').href = `sim.html?s=${symbol}`;
+  renderNotes();
+  renderCompare();
+  $('state').hidden = !data;
+  if (!data) {
+    $('price').textContent = '—';
+    $('change').textContent = $('time').textContent = '';
+    $('position').hidden = $('stop').hidden = $('plan').hidden = true;
+    $('chart').replaceChildren(); $('rows').replaceChildren();
+    return;
+  }
+  renderState();
   const change = (data.price / data.prevClose - 1) * 100;
   $('price').textContent = usd(data.price);
   $('change').textContent = `前日比 ${signed(change)}`;
@@ -74,15 +89,83 @@ function renderPlan(s) {
   const z = Calc.zoneStatus(data.price, s.zoneLow, s.zoneHigh);
   const zone = z.state === 'inside' ? 'ゾーン内' : z.state === 'above' ? `上限まで ${signed(z.percent)}` : 'ゾーンより下';
   const target = data.price >= s.target ? '到達' : `あと ${signed((s.target / data.price - 1) * 100)}`;
-  $('planList').replaceChildren(...[
+  fillList($('planList'), [
     [`購入ゾーン $${s.zoneLow}〜$${s.zoneHigh}`, zone],
     [`売却目標 $${s.target}`, target],
-  ].map(([k, v]) => {
-    const row = document.createElement('div');
-    const dt = document.createElement('dt'); dt.textContent = k;
-    const dd = document.createElement('dd'); dd.textContent = v;
-    row.append(dt, dd);
+  ]);
+}
+
+const el = (tag, text, cls) => {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+};
+function fillList(dl, items) {
+  dl.replaceChildren(...items.map(([k, v]) => {
+    const row = el('div');
+    row.append(el('dt', k), el('dd', v));
     return row;
+  }));
+}
+const orDash = (n) => (n === null || n === undefined ? '—' : signed(n));
+
+function renderState() {
+  const t = Calc.stats(data.bars);
+  $('trend').textContent = Calc.trend(t);
+  fillList($('stateList'), [
+    ['最近50日の平均と比べて', orDash(t.ma50)],
+    ['最近200日の平均と比べて', orDash(t.ma200)],
+    ['1か月前と比べて', orDash(t.month)],
+    ['1年前と比べて', orDash(t.year)],
+    ['1年で最も高い終値から', orDash(t.fromHigh)],
+    ['1日の平均的な動き', `±${t.move.toFixed(1)}%`],
+    ['10万円分なら、1日に動く額', `約${(Math.round(t.move * 10) * 100).toLocaleString('ja-JP')}円`],
+    [`1年で最も下げた日(${t.worstDate.slice(2).replaceAll('-', '/')})`, signed(t.worst)],
+  ]);
+}
+
+function renderNotes() {
+  const it = notes?.items?.[symbol];
+  $('notes').hidden = !it;
+  if (!it) return;
+  const old = Date.now() - Date.parse(notes.updated) > 10 * 86400000;
+  $('notesDate').textContent = `${notes.updated.replaceAll('-', '/')} にClaudeが調べた内容(毎週土曜に更新)${old ? '。更新が止まっていて、古い可能性があります' : ''}`;
+  const ul = (items) => { const u = el('ul'); u.append(...items.map((t) => el('li', t))); return u; };
+  const today = todayJst();
+  const events = [...it.events, ...notes.market.events].filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
+  const links = el('ul');
+  links.append(...[...it.sources, ...notes.market.sources].map((s) => {
+    const a = el('a', s.title);
+    if (s.url.startsWith('https://')) a.href = s.url;
+    a.rel = 'noopener noreferrer'; a.target = '_blank';
+    const li = el('li'); li.append(a);
+    return li;
+  }));
+  const more = el('details');
+  more.append(el('summary', '参照したページ ▾'), links);
+  $('notesBody').replaceChildren(
+    el('p', it.summary),
+    el('h3', '支えになりうること'), ul(it.good),
+    el('h3', '気をつけること'), ul(it.risk),
+    el('h3', '市場全体'), ul(notes.market.points),
+    ...(events.length ? [el('h3', 'これからの予定(米国の日付)'), ul(events.map((e) => `${e.date.slice(5).replace('-', '/')} ${e.text}`))] : []),
+    more, el('p', '自動で作った文章のため、誤りがありえます。大事な点は参照元で確かめてください。', 'sub'),
+  );
+}
+
+function renderCompare() {
+  $('compare').hidden = !summary;
+  if (!summary) return;
+  $('compareRows').replaceChildren(...Symbols.list.filter((s) => summary.rows[s.id]).map((s) => {
+    const r = summary.rows[s.id];
+    const tr = el('tr');
+    const b = el('button', s.id); b.type = 'button'; b.setAttribute('aria-pressed', s.id === symbol);
+    b.addEventListener('click', () => { select(s.id); window.scrollTo(0, 0); });
+    const td = el('td'); td.append(b);
+    const pct = (n) => (n === null ? '—' : (Math.round(n) === 0 ? '0%' : `${n > 0 ? '+' : '−'}${Math.abs(n).toFixed(0)}%`));
+    tr.append(td, el('td', pct(r.month)), el('td', pct(r.year)), el('td', pct(r.fromHigh)), el('td', `±${r.move.toFixed(1)}%`));
+    return tr;
   }));
 }
 
@@ -125,7 +208,7 @@ function renderChart(s) {
 
   const x = (i) => L + (bars.length < 2 ? 0 : i / (bars.length - 1)) * (W - L - R);
   const y = (v) => T + (1 - (v - min) / (max - min)) * (H - T - B);
-  const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': `SOXLの終値。${bars[0][0]}の${usd(bars[0][1])}から${bars.at(-1)[0]}の${usd(bars.at(-1)[1])}まで。` });
+  const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': `${symbol}の終値。${bars[0][0]}の${usd(bars[0][1])}から${bars.at(-1)[0]}の${usd(bars.at(-1)[1])}まで。` });
 
   const raw = (max - min) / 4;
   const mag = 10 ** Math.floor(Math.log10(raw));
@@ -186,6 +269,7 @@ function openSettings() {
   for (const k of ['zoneLow', 'zoneHigh', 'target', 'shares', 'cost', 'buyDate', 'buyRate', 'stopPrice', 'stopExpiry']) f[k].value = s[k] || '';
   f.maxLossMan.value = s.maxLoss ? s.maxLoss / 10000 : '';
   $('formError').textContent = '';
+  $('settingsTitle').textContent = `${symbol} の設定`;
   $('settings').showModal();
 }
 
@@ -210,7 +294,7 @@ $('form').addEventListener('submit', (e) => {
   };
   const error = Calc.validate(s);
   if (error) { $('formError').textContent = error; return; }
-  try { localStorage.setItem(KEY, JSON.stringify(s)); }
+  try { localStorage.setItem(key(), JSON.stringify(s)); }
   catch { $('formError').textContent = '保存できませんでした。シークレットモードでは使えないことがあります。'; return; }
   settings = s;
   $('settings').close();
@@ -225,13 +309,37 @@ document.querySelectorAll('.ranges button').forEach((b) => b.addEventListener('c
   render();
 }));
 
+const getJson = async (name) => {
+  const res = await fetch(name, { cache: 'no-store' });
+  if (!res.ok) throw new Error();
+  return res.json();
+};
+
+function select(id) {
+  symbol = id;
+  $('symbol').value = id;
+  Symbols.remember(id);
+  data = null;
+  settings = load();
+  $('notice').hidden = true;
+  render();
+  refresh();
+}
+Symbols.fill($('symbol'), symbol);
+$('symbol').addEventListener('change', (e) => select(e.target.value));
+
 async function refresh() {
+  const id = symbol;
+  // 判断材料と比較表は、なくても株価は表示する
+  getJson('notes.json').then((n) => { notes = n; renderNotes(); }).catch(() => {});
+  getJson('summary.json').then((s) => { summary = s; renderCompare(); }).catch(() => {});
   try {
-    const res = await fetch('data.json', { cache: 'no-store' });
-    if (!res.ok) throw new Error();
-    data = await res.json();
+    const next = await getJson(Symbols.file(id));
+    if (id !== symbol) return; // 読み込み中に別の銘柄へ切り替えた
+    data = next;
     render();
   } catch {
+    if (id !== symbol) return;
     render();
     $('notice').textContent = '株価を読み込めませんでした。通信状態を確認して開き直してください。';
     $('notice').hidden = false;

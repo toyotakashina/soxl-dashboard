@@ -1,5 +1,6 @@
 'use strict';
-const SIM_KEY = 'soxl-sim-v1';
+let symbol = Symbols.current();
+const simKey = () => (symbol === 'SOXL' ? 'soxl-sim-v1' : `sim-v1-${symbol}`);
 const FIELDS = ['budget', 'buy', 'sell', 'buyRate', 'sellRate', 'settle'];
 const $ = (id) => document.getElementById(id);
 const yen = (n) => `${Math.round(Math.abs(n)).toLocaleString('ja-JP')}円`;
@@ -57,23 +58,41 @@ function update() {
   ]);
 }
 
-try {
-  const s = JSON.parse(localStorage.getItem(SIM_KEY)) || {};
-  for (const k of FIELDS) if (typeof s[k] === 'string') $(k).value = s[k];
-  if (!$('settle').value) $('settle').value = 'yen';
-} catch { /* 保存が使えなくても計算はできる */ }
+// 銘柄ごとに前回の入力を戻し、空の欄には最新の値を入れる。投資額は切り替えても引き継ぐ
+async function open(id) {
+  symbol = id;
+  Symbols.remember(id);
+  $('symbol').value = id;
+  $('back').href = `./?s=${id}`;
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(simKey())) || {}; } catch { /* 保存が使えなくても計算はできる */ }
+  for (const k of ['buy', 'sell', 'buyRate', 'sellRate']) $(k).value = typeof saved[k] === 'string' ? saved[k] : '';
+  if (!$('budget').value && typeof saved.budget === 'string') $('budget').value = saved.budget;
+  if (['yen', 'usd'].includes(saved.settle)) $('settle').value = saved.settle;
+  auto.clear();
+  Object.assign(latest, { buy: null, buyRate: null, sellRate: null });
+  update();
+  try {
+    const res = await fetch(Symbols.file(id), { cache: 'no-store' });
+    if (!res.ok) return;
+    const d = await res.json();
+    if (id !== symbol) return; // 読み込み中に別の銘柄へ切り替えた
+    Object.assign(latest, { buy: d.price, buyRate: d.usdJpy, sellRate: d.usdJpy });
+    for (const k in latest) {
+      $(k).placeholder = `最新 ${latest[k]}`;
+      if (!$(k).value) { $(k).value = latest[k]; auto.add(k); }
+    }
+    update();
+  } catch { /* 取得できないときは手で入力してもらう */ }
+}
 
 $('sim').addEventListener('input', (e) => {
+  if (e.target.id === 'symbol') return;
   auto.delete(e.target.id);
-  try { localStorage.setItem(SIM_KEY, JSON.stringify(Object.fromEntries(FIELDS.map((k) => [k, auto.has(k) ? '' : $(k).value])))); } catch { /* 同上 */ }
+  try { localStorage.setItem(simKey(), JSON.stringify(Object.fromEntries(FIELDS.map((k) => [k, auto.has(k) ? '' : $(k).value])))); } catch { /* 同上 */ }
   update();
 });
+$('symbol').addEventListener('change', (e) => open(e.target.value));
 $('sim').addEventListener('submit', (e) => e.preventDefault());
-
-fetch('data.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => {
-  Object.assign(latest, { buy: d.price, buyRate: d.usdJpy, sellRate: d.usdJpy });
-  for (const k in latest) {
-    $(k).placeholder = `最新 ${latest[k]}`;
-    if (!$(k).value) { $(k).value = latest[k]; auto.add(k); }
-  }
-}).catch(() => { /* 取得できないときは手で入力してもらう */ }).finally(update);
+Symbols.fill($('symbol'), symbol);
+open(symbol);

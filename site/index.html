@@ -12,14 +12,14 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <main>
   <header>
-    <h1>SOXL</h1>
+    <h1><select id="symbol" aria-label="銘柄を選ぶ"></select></h1>
     <div class="headActions">
-      <a class="button" href="sim.html">損益計算</a>
+      <a class="button" id="simLink" href="sim.html">損益計算</a>
       <button id="openSettings" type="button">設定</button>
     </div>
   </header>
@@ -30,11 +30,25 @@
     <p id="price" class="hero">—</p>
     <p id="change" class="change"></p>
     <p id="time" class="sub"></p>
+    <p id="about" class="sub"></p>
+  </section>
+
+  <section id="state" class="card" hidden>
+    <h2>いまの状況</h2>
+    <p id="trend"></p>
+    <dl id="stateList"></dl>
+    <p class="sub">過去の値動きの説明で、今後の予想ではありません。</p>
+  </section>
+
+  <section id="notes" class="card" hidden>
+    <h2>判断材料</h2>
+    <p id="notesDate" class="sub"></p>
+    <div id="notesBody"></div>
   </section>
 
   <section id="setup" class="card" hidden>
-    <h2>最初に設定してください</h2>
-    <p>購入ゾーン、売却目標、損失上限を入力すると、目標までの距離が表示されます。入力した内容は、このスマホの中だけに保存されます。</p>
+    <h2>この銘柄の計画を設定できます</h2>
+    <p>購入ゾーン、売却目標、損失上限を入力すると、目標までの距離が表示されます。設定は銘柄ごとで、このスマホの中だけに保存されます。</p>
     <button id="openSetup" type="button" class="primary">設定する</button>
   </section>
 
@@ -75,14 +89,21 @@
     </details>
   </section>
 
+  <section id="compare" class="card" hidden>
+    <h2>銘柄を比べる</h2>
+    <table><thead><tr><th>銘柄</th><th>1か月</th><th>1年</th><th>高値から</th><th>1日の動き</th></tr></thead><tbody id="compareRows"></tbody></table>
+    <p class="sub">「高値から」は1年で最も高い終値からの下げ、「1日の動き」は最近3か月の平均です。大きいほど、増えるのも減るのも速くなります。並びは種類ごとで、おすすめ順ではありません。</p>
+  </section>
+
   <footer>
     <p>株価は約15分おきの更新で、遅れることがあります。注文前の価格と正式な損益は、SBI証券で確認してください。この画面から注文は出ません。</p>
+    <p>載せている銘柄は比べるための例で、売買をすすめるものではありません。SBI証券で扱っているかは、注文前に確かめてください。</p>
   </footer>
 </main>
 
 <dialog id="settings">
   <form id="form" novalidate>
-    <h2>設定</h2>
+    <h2 id="settingsTitle">設定</h2>
     <p class="sub">このスマホの中だけに保存され、外部には送信されません。</p>
     <fieldset>
       <legend>計画</legend>
@@ -108,7 +129,8 @@
     </div>
   </form>
 </dialog>
-<script src="calc.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="symbols.js?v=3"></script>
+<script src="calc.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

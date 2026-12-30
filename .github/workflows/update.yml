@@ -7,6 +7,8 @@ on:
   schedule:
     # 米国市場の取引時間中とその直後(UTC、夏・冬時間とも含む)
     - cron: '11,26,41,56 13-21 * * 1-5'
+    # 土曜の判断材料の更新を載せる(日本時間 11:17 と 13:17)
+    - cron: '17 2,4 * * 6'
 
 permissions:
   contents: write
@@ -29,6 +31,14 @@ jobs:
         run: node --test
       - name: Fetch prices
         run: node scripts/fetch.js
+      - name: Load weekly notes
+        # 判断材料は別の枝にある。形が違うときは載せずに株価だけ公開する
+        run: |
+          if git fetch --depth 1 origin claude/notes && git show FETCH_HEAD:notes.json > /tmp/notes.json && node scripts/check-notes.js /tmp/notes.json; then
+            cp /tmp/notes.json site/notes.json
+          else
+            echo "::warning::判断材料を載せられませんでした"
+          fi
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

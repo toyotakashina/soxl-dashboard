@@ -52,6 +52,30 @@
     return null;
   }
 
+  // 終値の並びから、いまの状況を表す数字を出す(割合は%)
+  function stats(bars) {
+    const c = bars.map((b) => b[1]);
+    const last = c.at(-1);
+    const from = (v) => (v ? (last / v - 1) * 100 : null);
+    const average = (n) => (c.length < n ? null : c.slice(-n).reduce((a, x) => a + x, 0) / n);
+    const daily = c.slice(1).map((x, i) => (x / c[i] - 1) * 100);
+    const recent = daily.slice(-63);
+    const worst = daily.length ? Math.min(...daily) : null;
+    return {
+      ma50: from(average(50)), ma200: from(average(200)),
+      month: from(c.at(-22)), year: from(c[0]), fromHigh: from(Math.max(...c)),
+      move: recent.length ? recent.reduce((a, x) => a + Math.abs(x), 0) / recent.length : null,
+      worst, worstDate: worst === null ? null : bars[daily.indexOf(worst) + 1][0],
+    };
+  }
+
+  function trend(t) {
+    if (t.ma50 === null || t.ma200 === null) return '記録が短いため、傾向は出せません。';
+    if (t.ma50 >= 0 && t.ma200 >= 0) return '最近50日と200日の平均より高く、これまでは上向きです。';
+    if (t.ma50 < 0 && t.ma200 < 0) return '最近50日と200日の平均より安く、これまでは下向きです。';
+    return t.ma50 >= 0 ? '200日の平均より安いものの、最近50日の平均は上回っています。' : '200日の平均より高いものの、最近50日の平均は下回っています。';
+  }
+
   // その日の為替。休日は直前の値。日付がなければ最新、記録より古い日は null
   function rateOn(fx, latest, date) {
     if (!date) return latest;
@@ -96,6 +120,6 @@
     return null;
   }
 
-  const api = { profitJpy, limitPrice, zoneStatus, stopStatus, validate, rateOn, simulate, validateSim };
+  const api = { profitJpy, limitPrice, zoneStatus, stopStatus, validate, stats, trend, rateOn, simulate, validateSim };
   if (typeof module !== 'undefined') module.exports = api; else root.Calc = api;
 })(globalThis);

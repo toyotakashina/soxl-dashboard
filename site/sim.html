@@ -12,16 +12,18 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <main>
   <header>
     <h1>損益シミュレーション</h1>
-    <a class="button" href="./">戻る</a>
+    <a class="button" id="back" href="./">戻る</a>
   </header>
 
   <form id="sim" class="card" novalidate>
+    <label for="symbol">銘柄</label>
+    <select id="symbol"></select>
     <label for="budget">投資額(円)</label>
     <input id="budget" inputmode="numeric" autocomplete="off" placeholder="例 100,000">
     <label for="buy">購入時の株価(ドル)</label>
@@ -52,7 +54,8 @@
     <p>入力した内容はこの端末の中だけに保存されます。計算の道具であり、投資の助言ではありません。</p>
   </footer>
 </main>
-<script src="calc.js?v=2"></script>
-<script src="sim.js?v=2"></script>
+<script src="symbols.js?v=3"></script>
+<script src="calc.js?v=3"></script>
+<script src="sim.js?v=3"></script>
 </body>
 </html>

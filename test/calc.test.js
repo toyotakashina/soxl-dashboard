@@ -83,3 +83,14 @@ test('シミュレーション: 入力の検証', () => {
   assert.match(C.validateSim({ ...sim, budget: 1000 }), /1口も/);
   for (const o of [{ budget: NaN }, { buy: 0 }, { sell: NaN }, { buyRate: 0 }]) assert.ok(C.validateSim({ ...sim, ...o }));
 });
+
+test('状況の数字', () => {
+  const day = (i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+  const t = C.stats(Array.from({ length: 250 }, (_, i) => [day(i), i === 249 ? 90 : 100]));
+  assert.ok(Math.abs(t.fromHigh + 10) < 1e-9 && Math.abs(t.month + 10) < 1e-9 && Math.abs(t.worst + 10) < 1e-9);
+  assert.ok(Math.abs(t.ma50 - (90 / 99.8 - 1) * 100) < 1e-9);
+  assert.ok(Math.abs(t.move - 10 / 63) < 1e-9);
+  assert.equal(t.worstDate, day(249));
+  assert.match(C.trend(t), /下向き/);
+  assert.equal(C.stats([['2026-01-01', 10], ['2026-01-02', 11]]).ma200, null);
+});

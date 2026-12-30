@@ -1,8 +1,10 @@
 # SOXL管理
 
-SOXL の株価を見るためのスマホ用画面です。株価と為替だけを公開し、入力した設定は端末のブラウザー内にのみ保存します。
+SOXL などの米国株・ETFの株価を見るためのスマホ用画面です。株価と為替だけを公開し、入力した設定は端末のブラウザー内にのみ保存します。
 
 - `scripts/fetch.js`: 株価と為替を取得して `site/data.json` に保存
+- `site/symbols.js`: 選べる銘柄の一覧
+- `scripts/check-notes.js`: 毎週の判断材料(枝 `claude/notes` の `notes.json`)の形を確かめる
 - `site/`: 公開する画面
 - `site/sim.html`: 投資額と株価から、手数料と税を引いた損益を計算するページ
 - `test/`: `node --test`

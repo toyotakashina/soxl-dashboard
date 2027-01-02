@@ -30,6 +30,13 @@ test('一覧はコードの重複がなく、呼び名と説明を重ねる', ()
   assert.equal(Companies.get('3038').sector, '卸売業');
   assert.deepEqual([Companies.shard(Companies.get('3038')), Companies.shard(Companies.get('285A')), Companies.shard(Companies.get('NVDA'))], ['30', '28', 'US']);
 });
+test('半導体の区分は、すべて一覧にある会社で重複がない', () => {
+  const ids = Object.values(Companies.chips).flat();
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual(ids.filter((id) => !Companies.get(id)?.chip), []);
+  const hits = Companies.search('半導体').map((c) => c.id);
+  assert.ok(ids.every((id) => hits.includes(id)));
+});
 test('EDINETの一覧から、上場会社の普通株だけを取り出す', () => {
   const row = (...v) => v.map((x) => `"${x}"`).join(',');
   const csv = ['ダウンロード実行日,2027年01月02日現在,件数,4件', 'ＥＤＩＮＥＴコード,上場区分,提出者名,提出者名（ヨミ）,提出者業種,証券コード',

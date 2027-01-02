@@ -13,7 +13,10 @@ const shards = {}; // 読み込んだデータ
 let row = null;
 let id = '';
 
-const members = (sector) => (sector === MAIN ? Companies.known.filter((c) => !c.us).map((c) => Companies.get(c.id)).filter(Boolean) : Companies.list.filter((c) => c.sector === sector));
+function members(sector) {
+  const ids = sector === MAIN ? Companies.known.filter((c) => !c.us).map((c) => c.id) : Companies.chips[sector];
+  return ids ? ids.map(Companies.get).filter(Boolean) : Companies.list.filter((c) => c.sector === sector);
+}
 function fillPick() {
   $('pick').replaceChildren(...members($('sector').value).map((c) => new Option(`${c.name}(${c.id})`, c.id)));
 }
@@ -92,7 +95,7 @@ function render() {
   const price = (n) => (jpy ? `${n.toLocaleString('ja-JP', { maximumFractionDigits: 1 })}円` : `$${n.toFixed(2)}`);
   document.title = `${c.name} | 会社を調べる`;
   $('name').textContent = c.name;
-  $('group').textContent = `${c.us ? '' : '証券コード '}${c.id}・${c.sector}`;
+  $('group').textContent = `${c.us ? '' : '証券コード '}${c.id}・${c.sector}${c.chip ? `・${c.chip}` : ''}`;
   $('about').textContent = c.about;
   $('price').textContent = price(r.price);
   $('change').textContent = [r.prev && `前日比 ${signed(C.pct(r.price, r.prev))}`, r.yearAgo && `1年前と比べて ${signed(C.pct(r.price, r.yearAgo))}`].filter(Boolean).join('・');
@@ -139,7 +142,9 @@ async function getJson(name) {
     return;
   }
   const sectors = [...new Set(Companies.list.filter((c) => !c.us).map((c) => c.sector))].sort((a, b) => a.localeCompare(b, 'ja'));
-  $('sector').append(...[MAIN, ...sectors, '米国の会社'].map((s) => new Option(`${s}(${members(s).length}社)`, s)));
+  const option = (s) => new Option(`${s}(${members(s).length}社)`, s);
+  const group = (label, items) => { const g = el('optgroup'); g.label = label; g.append(...items.map(option)); return g; };
+  $('sector').append(option(MAIN), group('半導体', Object.keys(Companies.chips)), group('業種', sectors), option('米国の会社'));
   fillPick();
   const asked = new URLSearchParams(location.search).get('c');
   if ($('q').value) $('q').dispatchEvent(new Event('input')); // 読み込み前に入力していた場合

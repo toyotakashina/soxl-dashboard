@@ -93,6 +93,15 @@
     ],
   };
   const known = Object.entries(groups).flatMap(([group, rows]) => rows.map(([id, name, about]) => ({ id, name, about, group, us: group === '米国の会社' })));
+  // 33業種には半導体の区分がないため、別に分ける。作成者が選んだもので、すべてではない
+  const chips = {
+    '半導体を作る会社': '285A 6723 6963 6526 6758 6875 6707 6844 6504 6503 6616 6769 6627',
+    '半導体の製造装置': '8035 6857 6146 6920 7735 6525 7729 6728 6315 6323 6590 6264 6871 6855 6266 6361 6890 6254 7731 7751',
+    '半導体の材料・部品': '4063 3436 3445 4186 4004 4062 7911 7912 5384 4369 4980 7741 5201 3110 2802 4626 7966 4203 429A 4971 4970',
+    '半導体の商社': '3132 2760 8154 7537 3156',
+  };
+  for (const k in chips) chips[k] = chips[k].split(' ').sort();
+  const chipOf = new Map(Object.entries(chips).flatMap(([k, ids]) => ids.map((id) => [id, k])));
   let list = known;
   let index = new Map(list.map((c) => [c.id, c]));
   const get = (id) => index.get(id);
@@ -101,7 +110,7 @@
     const mine = new Map(known.map((c) => [c.id, c]));
     list = [...rows.map(([id, name, yomi, sector]) => {
       const k = mine.get(id);
-      return { id, name: k?.name ?? name, formal: name, yomi, sector, about: k?.about ?? '', us: false };
+      return { id, name: k?.name ?? name, formal: name, yomi, sector, about: k?.about ?? '', chip: chipOf.get(id) ?? '', us: false };
     }), ...known.filter((c) => c.us).map((c) => ({ ...c, sector: c.group }))];
     index = new Map(list.map((c) => [c.id, c]));
     return list;
@@ -119,10 +128,10 @@
     if (!n) return [];
     const rank = (c) => {
       const t = [c.id, c.name, c.formal, c.yomi].map(norm);
-      return t.includes(n) ? 0 : t.some((x) => x.startsWith(n)) ? 1 : t.some((x) => x.includes(n)) ? 2 : 3;
+      return t.includes(n) ? 0 : t.some((x) => x.startsWith(n)) ? 1 : t.some((x) => x.includes(n)) ? 2 : norm(c.chip).includes(n) ? 3 : 4;
     };
-    return list.map((c) => [rank(c), c]).filter(([r]) => r < 3).sort((a, b) => a[0] - b[0]).map(([, c]) => c);
+    return list.map((c) => [rank(c), c]).filter(([r]) => r < 4).sort((a, b) => a[0] - b[0]).map(([, c]) => c);
   }
-  const api = { known, get list() { return list; }, get, merge, shard, yahoo, search };
+  const api = { known, chips, get list() { return list; }, get, merge, shard, yahoo, search };
   if (typeof module !== 'undefined') module.exports = api; else root.Companies = api;
 })(globalThis);

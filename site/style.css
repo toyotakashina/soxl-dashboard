@@ -153,3 +153,5 @@ main > header h1:has(select) + .headActions { display: grid; grid-template-colum
 #memo b { font-size: 20px; line-height: 1.4; }
 #memo label:has(:checked) b { color: var(--ink2); }
 #totalLabel { margin-top: 12px; }
+#company footer a { color: var(--accent); }
+#hits p { width: 100%; }

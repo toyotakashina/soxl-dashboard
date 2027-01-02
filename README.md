@@ -4,9 +4,10 @@ SOXL などの米国株・ETFの株価を見るためのスマホ用画面です
 
 - `scripts/fetch.js`: 株価と為替を取得して `site/data.json` に保存
 - `site/order.html`: SBI証券の米国株の入力順に並べた「注文メモ」。計算と注意は `site/order-calc.js`
-- `site/company.html`: 日本の主要企業などの業績を見る「会社を調べる」ページ
-- `site/companies.js`: 調べられる会社の一覧。1行足すと増える
-- `scripts/companies.js`: 会社の株価と業績を1日1回取得して `site/companies.json` に保存
+- `site/company.html`: 日本の上場会社などの業績を見る「会社を調べる」ページ
+- `site/listed.json`: 上場会社の一覧。EDINET(金融庁)のコードリストのzipを手でダウンロードし、`node scripts/listed.js Edinetcode.zip` で作る。EDINETは機械的な取得を禁じているので自動化しない。出典: EDINET閲覧(提出)サイト、PDL1.0(加工して作成)
+- `site/companies.js`: よく知られた会社の呼び名と説明、検索
+- `scripts/companies.js`: 株価は毎日全社、業績は1日800社ずつ取得して `site/co/` に保存。`site/co/` は枝 `company-data` に履歴なしで置く
 - `site/symbols.js`: 選べる銘柄の一覧
 - `site/backup.js`: 端末内の設定を控えにまとめる、控えから戻す
 - `scripts/calendar.js`: 市場の予定表 `site/calendar.ics` を作る(休みは年に1回、公式を見て足す)

@@ -8,34 +8,44 @@ const el = (tag, text, cls) => {
   return e;
 };
 const signed = (n) => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}%`;
-let data = null;
-let id = new URLSearchParams(location.search).get('c');
-if (!Companies.get(id)) id = Companies.list[0].id;
+const MAIN = '主要な会社';
+const shards = {}; // 読み込んだデータ
+let row = null;
+let id = '';
 
-for (const g of new Set(Companies.list.map((c) => c.group))) {
-  const og = el('optgroup');
-  og.label = g;
-  for (const c of Companies.list.filter((x) => x.group === g)) og.append(new Option(`${c.name}(${c.id})`, c.id));
-  $('pick').append(og);
+const members = (sector) => (sector === MAIN ? Companies.known.filter((c) => !c.us).map((c) => Companies.get(c.id)).filter(Boolean) : Companies.list.filter((c) => c.sector === sector));
+function fillPick() {
+  $('pick').replaceChildren(...members($('sector').value).map((c) => new Option(`${c.name}(${c.id})`, c.id)));
 }
 
-function select(next) {
+async function select(next) {
   id = next;
+  const c = Companies.get(id);
   history.replaceState(null, '', `?c=${id}`);
   $('q').value = '';
   $('hits').replaceChildren();
+  if (!members($('sector').value).includes(c)) { $('sector').value = c.sector; fillPick(); }
+  $('pick').value = id;
+  const key = Companies.shard(c);
+  try {
+    if (!shards[key]) shards[key] = await getJson(`co/${key}.json`);
+    row = shards[key][id];
+  } catch { row = undefined; }
+  if (id !== next) return; // 読み込み中に別の会社へ切り替えた
   render();
 }
 $('pick').addEventListener('change', (e) => select(e.target.value));
+$('sector').addEventListener('change', () => { fillPick(); select($('pick').value); });
 $('q').addEventListener('input', () => {
   const q = $('q').value;
   const hits = Companies.search(q);
-  $('hits').replaceChildren(...(!q.trim() ? [] : hits.length ? hits.slice(0, 12).map((c) => {
+  $('hits').replaceChildren(...(!q.trim() ? [] : hits.length ? [...hits.slice(0, 12).map((c) => {
     const b = el('button', `${c.name}(${c.id})`);
     b.type = 'button';
     b.addEventListener('click', () => select(c.id));
     return b;
-  }) : [el('p', '見つかりませんでした。このページには主要な会社だけを載せています。', 'sub')]));
+  }), ...(hits.length > 12 ? [el('p', `ほかに${hits.length - 12}社あります。続けて入力すると絞り込めます。`, 'sub')] : [])]
+    : [el('p', '見つかりませんでした。投資信託やETF、上場していない会社は載せていません。正式な会社名か、4けたのコードでも試してください。', 'sub')]));
 });
 
 // 項目ごとに棒を並べる。0の線をそろえ、赤字は線より下に描く
@@ -73,33 +83,33 @@ function termRow(name, value, text) {
 
 function render() {
   const c = Companies.get(id);
-  const r = data?.rows[id];
-  $('pick').value = id;
+  const r = row;
   $('body').hidden = !r;
-  $('notice').hidden = !!r || !data;
-  if (data && !r) $('notice').textContent = `${c.name}のデータはまだ取得できていません。時間をおいて開き直してください。`;
+  $('notice').hidden = !!r;
+  if (!r) $('notice').textContent = `${c.name}のデータはありません。取得元に載っていないか、通信できていない可能性があります。`;
   if (!r) return;
   const jpy = r.currency === 'JPY';
   const price = (n) => (jpy ? `${n.toLocaleString('ja-JP', { maximumFractionDigits: 1 })}円` : `$${n.toFixed(2)}`);
   document.title = `${c.name} | 会社を調べる`;
   $('name').textContent = c.name;
-  $('group').textContent = `${c.us ? '' : '証券コード '}${c.id}・${c.group}`;
+  $('group').textContent = `${c.us ? '' : '証券コード '}${c.id}・${c.sector}`;
   $('about').textContent = c.about;
   $('price').textContent = price(r.price);
-  $('change').textContent = `前日比 ${signed(C.pct(r.price, r.prev))}・1年前と比べて ${signed(C.pct(r.price, r.yearAgo))}`;
+  $('change').textContent = [r.prev && `前日比 ${signed(C.pct(r.price, r.prev))}`, r.yearAgo && `1年前と比べて ${signed(C.pct(r.price, r.yearAgo))}`].filter(Boolean).join('・');
   const old = Date.now() - Date.parse(r.date) > 10 * 86400000;
   $('time').textContent = `${r.date.replaceAll('-', '/')} の株価${old ? '。更新が止まっている可能性があります' : ''}`;
 
   $('summary').textContent = C.summary(r.years);
-  const has = (k) => r.years.every((y) => Number.isFinite(y[k]));
+  $('none').hidden = r.years.length > 0;
+  const has = (k) => r.years.length > 0 && r.years.every((y) => Number.isFinite(y[k]));
   $('bars').replaceChildren(...[['売上', 'sales'], ['営業利益(本業のもうけ)', 'operating'], ['純利益(最後に残る利益)', 'net']]
     .filter(([, k]) => has(k)).map(([t, k]) => bars(t, r.years, k, r.currency)));
   const q = r.quarter;
   $('quarter').textContent = q ? `直近の3か月(${q.end.slice(0, 4)}年${Number(q.end.slice(5, 7))}月まで)の売上は${C.money(q.sales, r.currency)}で、1年前の同じ時期と比べて${signed(C.pct(q.sales, q.prior))}でした。` : '';
-  $('bank').hidden = c.group !== '銀行・保険・金融';
+  $('bank').hidden = !/銀行|保険|証券|金融/.test(c.sector);
 
   const m = C.metrics(r);
-  const times = (n, d) => (n === null ? (r.shares ? '—' : '分割の反映待ち') : `${n.toFixed(d)}倍`);
+  const times = (n, d) => (n === null ? '—' : `${n.toLocaleString('ja-JP', { minimumFractionDigits: d, maximumFractionDigits: d })}倍`);
   const percent = (n) => (n === null ? '—' : `${n.toFixed(1)}%`);
   $('terms').replaceChildren(
     ...(jpy ? [termRow('100株を買う金額', `${Math.round(r.price * 100).toLocaleString('ja-JP')}円`, '日本の株は、ふつう100株単位で売買します。1株から買える証券会社のサービスもあります。手数料は含みません。')] : []),
@@ -109,17 +119,31 @@ function render() {
     termRow('営業利益率', percent(m.margin), '売上のうち、本業のもうけとして残った割合です。業種によって大きく違います。銀行などは計算しません。'),
     termRow('自己資本比率', percent(m.equityRatio), '会社の全財産のうち、返す必要のないお金の割合です。高いほど借金などに頼っていません。銀行や保険は、預金などを預かる仕事のため低くなります。'),
   );
-  $('more').href = c.us ? `https://finance.yahoo.co.jp/quote/${c.id}` : `https://finance.yahoo.co.jp/quote/${c.id}.T`;
+  $('more').href = `https://finance.yahoo.co.jp/quote/${Companies.yahoo(c, r.place)}`;
+}
+
+async function getJson(name) {
+  const res = await fetch(name);
+  if (!res.ok) throw new Error();
+  return res.json();
 }
 
 (async () => {
   try {
-    const res = await fetch('companies.json', { cache: 'no-store' });
-    if (!res.ok) throw new Error();
-    data = await res.json();
-    render();
+    const listed = await getJson('listed.json');
+    Companies.merge(listed.rows);
+    $('asOf').textContent = `(${listed.asOf.replaceAll('-', '/')} 時点)`;
   } catch {
-    $('notice').textContent = '会社のデータを読み込めませんでした。通信状態を確認して開き直してください。';
+    $('notice').textContent = '会社の一覧を読み込めませんでした。通信状態を確認して開き直してください。';
     $('notice').hidden = false;
+    return;
   }
+  const sectors = [...new Set(Companies.list.filter((c) => !c.us).map((c) => c.sector))].sort((a, b) => a.localeCompare(b, 'ja'));
+  $('sector').append(...[MAIN, ...sectors, '米国の会社'].map((s) => new Option(`${s}(${members(s).length}社)`, s)));
+  fillPick();
+  const asked = new URLSearchParams(location.search).get('c');
+  if ($('q').value) $('q').dispatchEvent(new Event('input')); // 読み込み前に入力していた場合
+  const typed = $('q').value;
+  await select(Companies.get(asked) ? asked : $('pick').value);
+  if (typed) { $('q').value = typed; $('q').dispatchEvent(new Event('input')); }
 })();

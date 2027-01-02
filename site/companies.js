@@ -1,5 +1,6 @@
 'use strict';
-// 「会社を調べる」で選べる会社。並びは業種ごとで、おすすめ順ではない。増やすときはここに足す。
+// 「会社を調べる」の会社。ここには、よく知られた会社の呼び名と説明を置く。
+// 上場会社の全体は listed.json(EDINETから作成)にあり、merge で合わせる。
 (function (root) {
   const groups = {
     '自動車': [
@@ -91,12 +92,37 @@
       ['MU', 'マイクロン', 'データを記憶する半導体(メモリー)の会社です。'],
     ],
   };
-  const list = Object.entries(groups).flatMap(([group, rows]) => rows.map(([id, name, about]) => ({ id, name, about, group, us: group === '米国の会社' })));
-  const get = (id) => list.find((c) => c.id === id);
-  const yahoo = (c) => (c.us ? c.id : `${c.id}.T`);
-  // 全角・半角、大文字・小文字、ひらがな・カタカナの違いを無視して探す
-  const norm = (t) => t.normalize('NFKC').toLowerCase().replace(/[\u3041-\u3096]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) + 0x60)).replace(/[\s・]/g, '');
-  const search = (q) => { const n = norm(q); return n ? list.filter((c) => norm(c.id + c.name + c.group).includes(n)) : []; };
-  const api = { list, get, yahoo, search };
+  const known = Object.entries(groups).flatMap(([group, rows]) => rows.map(([id, name, about]) => ({ id, name, about, group, us: group === '米国の会社' })));
+  let list = known;
+  let index = new Map(list.map((c) => [c.id, c]));
+  const get = (id) => index.get(id);
+  // 一覧 [コード, 名前, 読み, 業種] に、呼び名と説明を重ねる
+  function merge(rows) {
+    const mine = new Map(known.map((c) => [c.id, c]));
+    list = [...rows.map(([id, name, yomi, sector]) => {
+      const k = mine.get(id);
+      return { id, name: k?.name ?? name, formal: name, yomi, sector, about: k?.about ?? '', us: false };
+    }), ...known.filter((c) => c.us).map((c) => ({ ...c, sector: c.group }))];
+    index = new Map(list.map((c) => [c.id, c]));
+    return list;
+  }
+  // データは、コードの先頭2文字ごとのファイルに分ける
+  const shard = (c) => (c.us ? 'US' : c.id.slice(0, 2));
+  // 取引所の記号は T=東京、S=札幌、F=福岡(名古屋だけの会社は取得元にない)
+  const yahoo = (c, place) => (c.us ? c.id : `${c.id}.${place || 'T'}`);
+  // 全角・半角、大文字・小文字、ひらがな・カタカナ、小さいカナの違いを無視して探す
+  const small = 'ァィゥェォッャュョヮ', large = 'アイウエオツヤユヨワ';
+  const norm = (t) => (t || '').normalize('NFKC').toLowerCase().replace(/[\u3041-\u3096]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) + 0x60)).replace(/[ァィゥェォッャュョヮ]/g, (ch) => large[small.indexOf(ch)]).replace(/[\s・]/g, '');
+  // 前から一致する会社を先に、次に途中で一致する会社を返す
+  function search(q) {
+    const n = norm(q);
+    if (!n) return [];
+    const rank = (c) => {
+      const t = [c.id, c.name, c.formal, c.yomi].map(norm);
+      return t.includes(n) ? 0 : t.some((x) => x.startsWith(n)) ? 1 : t.some((x) => x.includes(n)) ? 2 : 3;
+    };
+    return list.map((c) => [rank(c), c]).filter(([r]) => r < 3).sort((a, b) => a[0] - b[0]).map(([, c]) => c);
+  }
+  const api = { known, get list() { return list; }, get, merge, shard, yahoo, search };
   if (typeof module !== 'undefined') module.exports = api; else root.Companies = api;
 })(globalThis);

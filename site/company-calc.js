@@ -15,11 +15,13 @@
 
   function metrics(r) {
     const cap = r.shares > 0 ? r.price * r.shares : null;
+    // 元データの誤りと思われる極端な値は出さない
+    const within = (n, lo, hi) => (n !== null && n >= lo && n <= hi ? n : null);
     return {
-      per: cap && r.profit > 0 ? cap / r.profit : null,
-      loss: r.profit <= 0,
-      pbr: cap && r.equity > 0 ? cap / r.equity : null,
-      yield: r.price > 0 ? r.dividend / r.price * 100 : null,
+      per: within(cap && r.profit > 0 ? cap / r.profit : null, 1, 2000),
+      loss: r.profit !== null && r.profit <= 0,
+      pbr: within(cap && r.equity > 0 ? cap / r.equity : null, 0.05, 200),
+      yield: within(r.price > 0 ? r.dividend / r.price * 100 : null, 0, 15),
       equityRatio: r.equity > 0 && r.assets > 0 ? r.equity / r.assets * 100 : null,
       margin: margin(r.years.at(-1)),
     };

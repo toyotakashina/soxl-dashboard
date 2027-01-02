@@ -3,6 +3,7 @@
 SOXL などの米国株・ETFの株価を見るためのスマホ用画面です。株価と為替だけを公開し、入力した設定は端末のブラウザー内にのみ保存します。
 
 - `scripts/fetch.js`: 株価と為替を取得して `site/data.json` に保存
+- `site/order.html`: SBI証券の米国株の入力順に並べた「注文メモ」。計算と注意は `site/order-calc.js`
 - `site/company.html`: 日本の主要企業などの業績を見る「会社を調べる」ページ
 - `site/companies.js`: 調べられる会社の一覧。1行足すと増える
 - `scripts/companies.js`: 会社の株価と業績を1日1回取得して `site/companies.json` に保存

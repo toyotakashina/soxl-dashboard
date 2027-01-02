@@ -163,6 +163,6 @@
     return null;
   }
 
-  const api = { profitJpy, limitPrice, zoneStatus, stopStatus, reminderUrl, validate, stats, trend, rateOn, simulate, validateSim, sharesForLoss, validateRisk };
+  const api = { fee, profitJpy, limitPrice, zoneStatus, stopStatus, reminderUrl, validate, stats, trend, rateOn, simulate, validateSim, sharesForLoss, validateRisk };
   if (typeof module !== 'undefined') module.exports = api; else root.Calc = api;
 })(globalThis);

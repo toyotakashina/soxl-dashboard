@@ -31,6 +31,9 @@ jobs:
         run: node --test
       - name: Fetch prices
         run: node scripts/fetch.js
+      - name: Fetch companies
+        # 会社の業績は1日1回だけ取り直す。失敗しても株価は公開する
+        run: node scripts/companies.js || echo "::warning::会社のデータを更新できませんでした"
       - name: Load weekly notes
         # 判断材料は別の枝にある。形が違うときは載せずに株価だけ公開する
         run: |
@@ -50,9 +53,12 @@ jobs:
         # 公開リポジトリは60日間更新がないと定期実行が止まるため、1日1回だけ記録する
         run: |
           last() { node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).bars.at(-1)[0]))'; }
-          [ "$(git show HEAD:site/data.json | last)" = "$(last < site/data.json)" ] && exit 0
+          files=()
+          [ "$(git show HEAD:site/data.json | last)" = "$(last < site/data.json)" ] || files+=(site/data.json)
+          git diff --quiet HEAD -- site/companies.json || files+=(site/companies.json)
+          [ ${#files[@]} -eq 0 ] && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update prices" -- site/data.json
-          git pull --rebase
+          git commit -m "Update prices" -- "${files[@]}"
+          git pull --rebase --autostash
           git push

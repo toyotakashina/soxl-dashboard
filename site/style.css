@@ -117,3 +117,26 @@ ol { margin: 0; padding-left: 1.4em; font-size: 15px; }
 #calendar a { color: var(--accent); }
 .url { margin: 12px 0 8px; padding: 10px; font-size: 14px; background: var(--page); border: 1px solid var(--axis); border-radius: 8px; overflow-wrap: anywhere; user-select: all; }
 #stopCalendar, #formCalendar { margin-top: 10px; font-size: 15px; }
+#company :is(label, #about, #summary) { margin-top: 8px; }
+#company label { display: block; }
+#company :is(input, select) { width: 100%; margin-top: 4px; text-align: left; }
+#company section h2#name { font-size: 22px; margin-top: 20px; }
+#company .hero { font-size: 40px; }
+#hits { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+#hits:empty { display: none; }
+figure { margin: 18px 0 0; }
+figcaption { font-size: 14px; font-weight: 600; }
+.barRow { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; text-align: center; }
+.plot { height: 124px; display: flex; align-items: flex-end; justify-content: center; box-sizing: border-box; }
+.bar { position: relative; width: 60%; max-width: 48px; background: var(--accent); border-radius: 4px 4px 0 0; }
+.bar.minus { border-radius: 0 0 4px 4px; }
+.bar span { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); white-space: nowrap; font-size: 12px; line-height: 20px; }
+.bar.minus span { bottom: auto; top: 100%; }
+.barRow .sub { font-size: 12px; }
+#quarter, #bank { margin-top: 12px; }
+#terms details { margin: 0; border-bottom: 1px solid var(--grid); }
+#terms details:last-child { border: 0; }
+#terms summary { justify-content: space-between; gap: 12px; }
+#terms b { color: var(--ink); font-size: 15px; text-align: right; }
+#terms details p { padding-bottom: 12px; }
+#more { margin-top: 10px; }

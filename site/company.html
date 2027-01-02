@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>会社を調べる</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="company">
+  <header>
+    <h1>会社を調べる</h1>
+    <a class="button" href="./">株価の画面へ</a>
+  </header>
+
+  <section class="card">
+    <label for="q">会社名かコードで探す</label>
+    <input id="q" type="search" autocomplete="off" placeholder="例: ソニー、7203">
+    <div id="hits" aria-live="polite"></div>
+    <label for="pick">業種から選ぶ</label>
+    <select id="pick"></select>
+  </section>
+
+  <p id="notice" class="notice" role="status" hidden></p>
+
+  <div id="body" hidden>
+    <section aria-label="株価">
+      <h2 id="name"></h2>
+      <p id="group" class="sub"></p>
+      <p id="about"></p>
+      <p id="price" class="hero"></p>
+      <p id="change" class="change"></p>
+      <p id="time" class="sub"></p>
+    </section>
+
+    <section class="card">
+      <h2>業績</h2>
+      <p id="summary"></p>
+      <div id="bars"></div>
+      <p id="quarter" class="sub"></p>
+      <p id="bank" class="sub" hidden>銀行・保険・金融の会社は売上の数え方がほかの業種と違うため、会社が発表する「経常収益」とは数字が合わないことがあります。</p>
+    </section>
+
+    <section class="card">
+      <h2>数字の意味</h2>
+      <p class="sub">行を押すと、言葉の説明が出ます。</p>
+      <div id="terms"></div>
+    </section>
+
+    <section class="card">
+      <h2>ニュースと決算の予定</h2>
+      <p class="sub">次の決算発表日は、ここでは自動で表示できません。下のページで確かめてください。</p>
+      <a id="more" class="button" target="_blank" rel="noopener noreferrer">Yahoo!ファイナンスで見る</a>
+    </section>
+  </div>
+
+  <footer>
+    <p>会社は業種ごとに並べていて、おすすめ順ではありません。四季報の内容は使っていません。</p>
+    <p>数字は Yahoo Finance の非公式な取得口から1日1回取り込むもので、誤りや遅れがありえます。売買の前に、会社の決算資料かSBI証券で確かめてください。投資の助言ではありません。</p>
+  </footer>
+</main>
+<script src="companies.js"></script>
+<script src="company-calc.js"></script>
+<script src="company.js"></script>
+</body>
+</html>
